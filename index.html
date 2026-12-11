@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机组故障图谱 · 知识控制台</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Montserrat:wght@200;300;400;500;600&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23E33F27'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#F2F3F5; --panel:#FFFFFF; --panel2:#FAFBFC;
+  --ink:#17191B; --ink2:#4C5155; --mut:#71767C; --faint:#A0A5AA;
+  --line:#E7E9EC; --line2:#F0F1F3;
+  --red:#E33F27; --lime:#CBF25C;
+  --r-lg:16px; --r-md:12px;
+  --sh:0 1px 2px rgba(17,24,39,.04), 0 10px 30px -14px rgba(17,24,39,.14);
+  --f:"Montserrat","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+}
+html,body{height:100%}
+body{font-family:var(--f);background:var(--paper);color:var(--ink);font-size:13px;line-height:1.62;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+::selection{background:var(--lime);color:#1F2A05}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:4px}
+
+.app{display:flex;height:100vh;overflow:hidden}
+.side{width:238px;flex:0 0 238px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 18px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--red);display:grid;place-items:center;flex:0 0 auto}
+.bname{font-size:14px;font-weight:600;line-height:1.2}
+.bsub{font-size:9px;letter-spacing:.16em;color:var(--faint);font-weight:500;margin-top:3px}
+.navlbl{font-size:10px;letter-spacing:.14em;color:var(--faint);font-weight:500;padding:14px 8px 8px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border-radius:9px;color:var(--ink2);font-size:13px;transition:background .15s,color .15s;white-space:nowrap}
+.nav button svg{width:15px;height:15px;flex:0 0 auto;opacity:.62}
+.nav button:hover{background:var(--panel2)}
+.nav button.on{background:#F1F2F4;color:var(--ink);font-weight:500}
+.nav button.on svg{opacity:1}
+.nav .nc{margin-left:auto;font-size:10.5px;color:var(--faint)}
+.nav button.on .nc{color:var(--ink2)}
+.legend{list-style:none;display:flex;flex-direction:column;gap:1px}
+.legend li{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:7px;font-size:12px;color:var(--ink2)}
+.legend li:hover{background:var(--panel2)}
+.legend i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.legend b{margin-left:auto;font-weight:500;font-size:11.5px;color:var(--ink)}
+.sidefoot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--line2);font-size:10.5px;line-height:1.6;color:var(--faint)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:56px;flex:0 0 56px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.78);backdrop-filter:blur(8px);display:flex;align-items:center;gap:16px;padding:0 24px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--faint)}
+.crumb b{color:var(--ink);font-weight:500}
+.topright{margin-left:auto;display:flex;align-items:center;gap:14px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink2);background:#F6F7F8;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(203,242,92,.28)}
+.clock{font-size:11.5px;color:var(--faint)}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:24px}
+.page{max-width:1160px;margin:0 auto 40px}
+.page:last-child{margin-bottom:8px}
+
+.card{background:var(--panel);border-radius:var(--r-lg);box-shadow:var(--sh);padding:22px 24px}
+.card + .card{margin-top:14px}
+.eyebrow{font-size:10px;letter-spacing:.15em;color:var(--faint);font-weight:500;display:flex;align-items:center;gap:8px}
+.eyebrow .sep{opacity:.5}
+.tag{font-size:10px;padding:2px 7px;border-radius:5px;background:#F3F4F6;color:var(--ink2);font-weight:500}
+.tag.ok{background:rgba(203,242,92,.42);color:#44600E}
+.tag.red{background:rgba(227,63,39,.1);color:#B0301C}
+h2.ptitle{font-size:22px;font-weight:300;letter-spacing:-.01em;line-height:1.3;white-space:nowrap}
+.phead{max-width:1160px;margin:0 auto 18px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.phead p{font-size:12.5px;color:var(--mut);max-width:58ch}
+h3.ct{font-size:13px;font-weight:500;display:flex;align-items:baseline;gap:10px}
+h3.ct .h3meta{margin-left:auto;font-size:11px;color:var(--faint);font-weight:400}
+
+.grid-hero{display:grid;grid-template-columns:1.34fr 1fr;gap:14px}
+.hero{padding:26px 26px 22px;display:flex;flex-direction:column}
+.kpis{display:flex;gap:44px;margin:20px 0 4px}
+.kn{font-size:62px;font-weight:200;letter-spacing:-.035em;line-height:1}
+.kl{font-size:10.5px;letter-spacing:.14em;color:var(--faint);margin-top:9px}
+.note{font-size:12.5px;color:var(--mut);line-height:1.85;margin-top:16px;max-width:46ch}
+.entryrow{display:flex;gap:8px;margin-top:auto;padding-top:20px;flex-wrap:wrap}
+.entry{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:9px;background:#F5F6F8;font-size:12px;color:var(--ink2);transition:background .15s,color .15s}
+.entry:hover{background:var(--ink);color:#fff}
+.entry svg{width:13px;height:13px}
+.viz{position:relative;overflow:hidden;padding:0;background:linear-gradient(160deg,#FBFCFD,#F3F4F6)}
+.viz svg{width:100%;height:100%;display:block}
+.viz .cap{position:absolute;left:20px;bottom:16px;font-size:10.5px;letter-spacing:.1em;color:var(--faint)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+.tile{background:var(--panel);border-radius:var(--r-md);box-shadow:var(--sh);padding:16px 18px}
+.tile .tv{font-size:26px;font-weight:300;letter-spacing:-.02em;line-height:1.1}
+.tile .tl{font-size:11px;color:var(--mut);margin-top:4px}
+.tile .tm{font-size:10px;color:var(--faint);margin-top:2px}
+.grid-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.bar{display:grid;grid-template-columns:58px 1fr 34px;align-items:center;gap:10px;font-size:11.5px;color:var(--ink2)}
+.bar .bn{color:var(--mut)}
+.bar .bt{display:block;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
+.bar .bf{display:block;height:100%;border-radius:3px;background:#2B2E31}
+.bar.hi .bf{background:var(--red)}
+.bar .bv{text-align:right;color:var(--ink)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.tbl{width:100%;border-collapse:collapse;margin-top:12px;table-layout:fixed}
+.tbl th{font-size:10px;letter-spacing:.1em;color:var(--faint);font-weight:500;text-align:left;padding:0 0 8px;border-bottom:1px solid var(--line)}
+.tbl th.r,.tbl td.r{text-align:right}
+.tbl td{padding:9px 0;border-bottom:1px solid var(--line2);font-size:12px;color:var(--ink2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.k{color:var(--ink)}
+.tbl tr:hover td{background:#FCFCFD}
+
+.search{padding:22px 24px}
+.sf{display:flex;gap:10px;margin-top:14px}
+.sf .field{flex:1;display:flex;align-items:center;gap:10px;background:#F6F7F8;border:1px solid var(--line);border-radius:10px;padding:0 14px;transition:border-color .15s,background .15s;min-width:0}
+.sf .field:focus-within{background:#fff;border-color:#C9CDD2}
+.sf .field svg{width:15px;height:15px;color:var(--faint);flex:0 0 auto}
+.sf input{flex:1;border:0;background:none;outline:none;font-size:14px;padding:12px 0;color:var(--ink);min-width:0}
+.sf input::placeholder{color:var(--faint)}
+.btn{padding:11px 22px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:500;transition:opacity .15s;white-space:nowrap}
+.btn:hover{opacity:.85}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.chips .cl{font-size:10.5px;color:var(--faint);letter-spacing:.08em;margin-right:2px}
+.chips button{font-size:11.5px;padding:5px 10px;border-radius:7px;background:#F5F6F8;color:var(--ink2);transition:background .15s}
+.chips button:hover{background:#EAECEE}
+
+.res{padding:0;overflow:hidden}
+.reshead{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line2)}
+.reshead .meta{margin-left:auto;font-size:11.5px;color:var(--mut)}
+.reshead .meta b{color:var(--ink);font-weight:600}
+.cands{display:flex;gap:7px;flex-wrap:wrap;padding:14px 24px 0}
+.cands button{font-size:12px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);color:var(--ink2);background:#fff;transition:all .15s}
+.cands button:hover{border-color:#C9CDD2}
+.cands button.on{border-color:var(--red);color:#B0301C;background:rgba(227,63,39,.05)}
+.fhead{padding:18px 24px 16px}
+.fid{font-size:10.5px;letter-spacing:.16em;color:var(--faint)}
+.fname{font-size:21px;font-weight:400;letter-spacing:-.01em;margin:5px 0 10px}
+.fmeta{display:flex;gap:7px;flex-wrap:wrap}
+.fmeta span{font-size:11px;color:var(--ink2);background:#F4F5F7;border-radius:6px;padding:3px 9px}
+.chain{display:flex;padding:0 24px 18px}
+.step{flex:1;padding:12px 14px;background:var(--panel2);border-radius:10px;position:relative;min-width:0}
+.step + .step{margin-left:22px}
+.step + .step:before{content:"";position:absolute;left:-16px;top:50%;width:10px;height:1px;background:#C9CDD2}
+.step + .step:after{content:"";position:absolute;left:-6px;top:calc(50% - 3px);border-left:5px solid #C9CDD2;border-top:3px solid transparent;border-bottom:3px solid transparent}
+.step .sl{font-size:9.5px;letter-spacing:.12em;color:var(--faint)}
+.step .sv{font-size:19px;font-weight:300;margin-top:4px}
+.step .sd{font-size:10.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols{display:grid;grid-template-columns:1.18fr 1fr;border-top:1px solid var(--line2)}
+.cols > div{padding:18px 24px 22px}
+.cols > div + div{border-left:1px solid var(--line2)}
+.sect{font-size:10px;letter-spacing:.14em;color:var(--faint);display:flex;align-items:center;gap:8px}
+.sect b{color:var(--ink);font-weight:500;letter-spacing:0}
+ol.clist{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:11px}
+ol.clist li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:12.5px;color:var(--ink2);line-height:1.7}
+ol.clist .no{font-size:10px;color:var(--faint);padding-top:3px}
+.inds{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px}
+.inds span{font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(203,242,92,.34);color:#4B6B12}
+.ulist{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.ulist li{display:grid;grid-template-columns:16px 1fr;gap:9px;font-size:12.5px;color:var(--ink2);line-height:1.7}
+.ulist li i{width:5px;height:5px;border-radius:50%;background:#C9CDD2;margin-top:8px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pills span{font-size:11px;padding:3px 9px;border-radius:6px;background:#F4F5F7;color:var(--ink2)}
+.empty{padding:34px 24px;text-align:center}
+.empty .et{font-size:15px;font-weight:400}
+.empty .ed{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.9}
+
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.filters button{font-size:12px;padding:7px 13px;border-radius:9px;background:var(--panel);color:var(--ink2);box-shadow:var(--sh);transition:all .15s}
+.filters button:hover{color:var(--ink)}
+.filters button.on{background:var(--ink);color:#fff}
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fcard{background:var(--panel);border-radius:var(--r-md);box-shadow:var(--sh);padding:18px 18px 16px;display:flex;flex-direction:column;cursor:pointer;transition:transform .18s,box-shadow .18s;text-align:left}
+.fcard:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(17,24,39,.05),0 16px 34px -16px rgba(17,24,39,.2)}
+.fcard .fcid{display:flex;align-items:center;gap:8px}
+.fcard .num{font-size:22px;font-weight:200;color:#C4C9CF}
+.fcard .sys{margin-left:auto;font-size:10px;color:var(--mut);background:#F4F5F7;padding:2px 8px;border-radius:5px}
+.fcard h4{font-size:14.5px;font-weight:500;line-height:1.45;margin:10px 0 2px}
+.fcard .fstats{display:flex;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
+.fcard .fstats div{font-size:10.5px;color:var(--faint)}
+.fcard .fstats b{display:block;font-size:15px;font-weight:400;color:var(--ink)}
+.fcard .go{margin-top:12px;font-size:11px;color:var(--faint);display:flex;align-items:center;gap:4px}
+.fcard:hover .go{color:var(--red)}
+
+.gtool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 0 14px}
+.gtool .gl{font-size:10px;letter-spacing:.12em;color:var(--faint)}
+.legend-chips{display:flex;gap:5px;flex-wrap:wrap}
+.legend-chips button{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 9px;border-radius:7px;background:#F5F6F8;color:var(--ink2);transition:all .15s}
+.legend-chips button i{width:6px;height:6px;border-radius:50%}
+.legend-chips button.off{opacity:.4;text-decoration:line-through}
+.legend-chips button:hover{background:#EAECEE}
+.gtools-r{margin-left:auto;display:flex;gap:6px}
+.gicon{min-width:30px;height:30px;padding:0 8px;border-radius:8px;background:#F5F6F8;display:grid;place-items:center;color:var(--ink2);font-size:11px}
+.gicon:hover{background:#EAECEE}
+.gwrap{display:grid;grid-template-columns:1fr 264px;gap:14px}
+.gcanvas{position:relative;background:linear-gradient(180deg,#FCFCFD,#F6F7F8);border-radius:var(--r-md);overflow:hidden;height:600px;cursor:grab}
+.gcanvas.drag{cursor:grabbing}
+.gcanvas svg{width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:14px;bottom:12px;font-size:10.5px;color:var(--faint);background:rgba(255,255,255,.82);padding:3px 8px;border-radius:5px}
+.npanel{background:var(--panel);border-radius:var(--r-md);box-shadow:var(--sh);padding:18px;position:sticky;top:0;max-height:600px;overflow:auto}
+.npanel .ntype{font-size:10px;letter-spacing:.14em;color:var(--faint);display:flex;align-items:center;gap:6px}
+.npanel .ntype i{width:6px;height:6px;border-radius:50%}
+.npanel .nname{font-size:15px;font-weight:500;line-height:1.55;margin:8px 0 2px;word-break:break-word}
+.npanel .nid{font-size:10px;color:var(--faint);letter-spacing:.08em}
+.relgrp{margin-top:16px}
+.relgrp .rg{font-size:10px;letter-spacing:.1em;color:var(--faint);display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.relgrp .rg b{color:var(--ink2);font-weight:500}
+.rel{display:flex;gap:7px;align-items:flex-start;padding:5px 0;font-size:11.5px;color:var(--ink2);line-height:1.6;cursor:pointer;text-align:left;width:100%}
+.rel:hover{color:var(--ink)}
+.rel em{font-style:normal;color:var(--faint);font-size:10px;flex:0 0 auto;padding-top:2px}
+.rel span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nempty{font-size:11.5px;color:var(--faint);line-height:1.8}
+footer.ft{max-width:1160px;margin:28px auto 0;padding-top:14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--faint);display:flex;gap:16px;flex-wrap:wrap}
+
+@media (max-width:1080px){
+  .agrid{grid-template-columns:repeat(2,1fr)}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .grid-two{grid-template-columns:1fr}
+  .gwrap{grid-template-columns:1fr}
+  .gcanvas{height:460px}
+  .npanel{position:static;max-height:none}
+}
+@media (max-width:820px){
+  .app{flex-direction:column;height:auto;overflow:visible}
+  .side{width:100%;flex:0 0 auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  .brand{padding-bottom:10px}
+  .side .navlbl,.side .legend,.sidefoot{display:none}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px}
+  .nav button{padding:8px 12px}
+  .nav .nc{display:none}
+  .top{position:sticky;top:0;z-index:5;padding:0 14px}
+  .clock,.pill{display:none}
+  .body{padding:14px;overflow:visible}
+  .grid-hero{grid-template-columns:1fr}
+  .viz{height:220px}
+  .kpis{gap:28px}
+  .kn{font-size:46px}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .agrid{grid-template-columns:1fr}
+  .gcanvas{height:340px}
+  .chain{flex-direction:column;gap:8px}
+  .step + .step{margin-left:0}
+  .step + .step:before,.step + .step:after{display:none}
+  .cols{grid-template-columns:1fr}
+  .cols > div + div{border-left:0;border-top:1px solid var(--line2)}
+  .reshead,.fhead,.cols > div{padding-left:16px;padding-right:16px}
+  .cands,.chain{padding-left:16px;padding-right:16px}
+  h2.ptitle{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.4" fill="#fff"/><circle cx="12" cy="4.6" r="1.7" fill="#fff" opacity=".8"/><circle cx="18.4" cy="16.4" r="1.7" fill="#fff" opacity=".8"/><circle cx="5.6" cy="16.4" r="1.7" fill="#fff" opacity=".8"/><path d="M12 6.3v2.3M13.9 14.1l3.2 1.7M10.1 14.1l-3.2 1.7" stroke="#fff" stroke-width="1.1" opacity=".65"/></svg>
+      </div>
+      <div>
+        <div class="bname">机组故障图谱</div>
+        <div class="bsub">KNOWLEDGE CONSOLE</div>
+      </div>
+    </div>
+    <div class="navlbl">工作台</div>
+    <nav class="nav" id="nav">
+      <button data-go="ov" class="on">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>
+        概览<span class="nc">179</span>
+      </button>
+      <button data-go="dx">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg>
+        检索诊断<span class="nc">394</span>
+      </button>
+      <button data-go="at">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5h16M4 12h16M4 18.5h10"/></svg>
+        故障图鉴<span class="nc">9</span>
+      </button>
+      <button data-go="gp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6.5" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><path d="M8 8l8-1M7.2 9l3.9 6.6M16.8 8.4l-3.6 7.2"/></svg>
+        关系图谱<span class="nc">179</span>
+      </button>
+    </nav>
+    <div class="navlbl">图谱构成</div>
+    <ul class="legend" id="legend"></ul>
+    <div class="sidefoot">来源<br>轴流式水轮发电机组典型故障案例、原因分析及处理方法</div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="crumb"><span>知识图谱</span><i>/</i><b id="crumb">概览</b></div>
+      <div class="topright">
+        <div class="pill"><i></i><span id="pillsub">394 条关系已校验</span></div>
+        <div class="clock" id="clock"></div>
+      </div>
+    </header>
+
+    <div class="body" id="body">
+
+      <section class="page" id="p-ov">
+        <div class="grid-hero">
+          <div class="card hero">
+            <div class="eyebrow">图谱概览<span class="sep">·</span><span class="tag ok">因果链已闭合</span></div>
+            <div class="kpis">
+              <div><div class="kn">179</div><div class="kl">实体节点</div></div>
+              <div><div class="kn">394</div><div class="kl">关系边</div></div>
+            </div>
+            <p class="note">以 9 类典型故障为骨架：向下展开现象与部件，再往下是原因、检修与预防；向上归入 5 大系统，并由 7 类共性诱因串成完整因果链。</p>
+            <div class="entryrow">
+              <button class="entry" data-go="dx">输入现象开始诊断
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>
+              </button>
+              <button class="entry" data-go="gp">查看全图拓扑</button>
+            </div>
+          </div>
+          <div class="card viz" aria-hidden="true">
+            <svg id="mini"></svg>
+            <div class="cap">179 个实体的结构投影</div>
+          </div>
+        </div>
+
+        <div class="tiles">
+          <div class="tile"><div class="tv">9</div><div class="tl">典型故障</div><div class="tm">归入 5 个系统</div></div>
+          <div class="tile"><div class="tv">37</div><div class="tl">故障原因</div><div class="tm">百分百有上游诱因</div></div>
+          <div class="tile"><div class="tv">36</div><div class="tl">检修措施</div><div class="tm">对应 13 个部件</div></div>
+          <div class="tile"><div class="tv">7</div><div class="tl">共性诱因</div><div class="tm">串联 50 条原因</div></div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <h3 class="ct">关系类型分布<span class="h3meta">394 条</span></h3>
+            <div class="bars" id="bars"></div>
+          </div>
+          <div class="card">
+            <h3 class="ct">系统构成<span class="h3meta">按故障归口</span></h3>
+            <table class="tbl" id="systbl">
+              <colgroup><col style="width:40%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
+              <thead><tr><th>系统</th><th class="r">故障</th><th class="r">原因</th><th class="r">处置</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="p-dx">
+        <div class="phead">
+          <h2 class="ptitle">检索诊断</h2>
+          <p>输入一处异常现象、部件名称或故障名，系统沿关系边回溯上游原因，推断最可能的故障。</p>
+        </div>
+        <div class="card search">
+          <div class="eyebrow">按现象检索</div>
+          <form class="sf" id="sf" autocomplete="off">
+            <label class="field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.5 15.5L20 20"/></svg>
+              <input id="q" placeholder="例如：轴承温度升高、主轴密封漏水、甩负荷" aria-label="检索现象、部件或故障">
+            </label>
+            <button class="btn" type="submit">诊断</button>
+          </form>
+          <div class="chips" id="chips">
+            <span class="cl">示例</span>
+            <button data-q="轴承温度升高">轴承温度升高</button>
+            <button data-q="甩负荷">甩负荷抬机</button>
+            <button data-q="空蚀">空蚀与磨损</button>
+            <button data-q="主轴密封">主轴密封漏水</button>
+            <button data-q="协联">协联失调</button>
+          </div>
+        </div>
+        <div id="dxout"></div>
+      </section>
+
+      <section class="page" id="p-at">
+        <div class="phead">
+          <h2 class="ptitle">故障图鉴</h2>
+          <p>9 类典型故障，按所属系统筛选。打开任意一张卡片，直接进入该故障的完整诊断条目。</p>
+        </div>
+        <div class="filters" id="filters"></div>
+        <div class="agrid" id="agrid"></div>
+      </section>
+
+      <section class="page" id="p-gp">
+        <div class="phead">
+          <h2 class="ptitle">关系图谱</h2>
+          <p>全部 179 个实体与 394 条关系。滚轮缩放、拖拽平移，点击节点查看它的全部出入关系。</p>
+        </div>
+        <div class="card">
+          <div class="gtool">
+            <span class="gl">实体类型</span>
+            <div class="legend-chips" id="gchips"></div>
+            <div class="gtools-r">
+              <button class="gicon" id="zreset">重置</button>
+              <button class="gicon" id="zin">＋</button>
+              <button class="gicon" id="zout">－</button>
+            </div>
+          </div>
+          <div class="gwrap">
+            <div class="gcanvas" id="gcanvas">
+              <svg id="gsvg" viewBox="0 0 1080 680"></svg>
+              <div class="hint">滚轮缩放 · 拖拽平移 · 点击节点</div>
+            </div>
+            <div class="gside">
+              <div class="npanel" id="npanel"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="ft">
+        <span>数据来源：轴流式水轮发电机组典型故障案例、原因分析及处理方法</span>
+        <span>179 实体 / 394 关系</span>
+        <span>基于 Neo4j 图谱快照生成</span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script>
+window.__DATA__ = {"nodes": [{"id": "fault_001", "name": "转轮叶片空蚀与泥沙磨损", "type": "Fault"}, {"id": "fault_002", "name": "机组甩负荷抬机事故", "type": "Fault"}, {"id": "fault_003", "name": "尾水管涡带诱发振动", "type": "Fault"}, {"id": "fault_004", "name": "顶盖紧固螺栓断裂", "type": "Fault"}, {"id": "fault_005", "name": "主轴密封漏水过大", "type": "Fault"}, {"id": "fault_006", "name": "转轮叶片卡涩、动作失灵", "type": "Fault"}, {"id": "fault_007", "name": "水导轴承温度过高、烧瓦", "type": "Fault"}, {"id": "fault_008", "name": "定子绕组绝缘损坏、短路跳闸", "type": "Fault"}, {"id": "fault_009", "name": "导叶与轮叶协联失调", "type": "Fault"}, {"id": "cause_001", "name": "机组长期偏离最优工况运行，低负荷或高开度运行产生空腔空蚀", "type": "Cause"}, {"id": "cause_002", "name": "河道水流含沙量较高，高速含沙水流长期冲刷，形成磨蚀与空蚀联合损伤", "type": "Cause"}, {"id": "cause_003", "name": "转轮叶片与转轮室安装间隙超标，水流泄漏形成涡流，加剧局部磨损与空蚀", "type": "Cause"}, {"id": "cause_004", "name": "叶片表面抗磨抗空蚀涂层脱落，母材耐蚀、耐磨性能不足", "type": "Cause"}, {"id": "cause_005", "name": "轴流式机组反向水推力特性显著，调速器导叶关闭速率过快，水锤效应形成巨大向上反向推力", "type": "Cause"}, {"id": "cause_006", "name": "尾水管内产生高强度真空，加剧抬机作用力，推力轴承承载裕度不足，止推限位装置失效", "type": "Cause"}, {"id": "cause_007", "name": "真空破坏阀、过速保护等防抬机保护装置校验不合格，动作滞后或拒动", "type": "Cause"}, {"id": "cause_008", "name": "导叶关闭规律未结合机组特性优化，关闭时间过短，未设置分段关闭逻辑", "type": "Cause"}, {"id": "cause_009", "name": "机组低开度、低负荷非设计工况运行，尾水管内形成偏心涡带，引发周期性压力脉动", "type": "Cause"}, {"id": "cause_010", "name": "运行调度未划定振动禁区，机组长期在涡带强烈区间运行", "type": "Cause"}, {"id": "cause_011", "name": "尾水管补气装置故障，补气量不足，无法有效削弱涡带强度", "type": "Cause"}, {"id": "cause_012", "name": "尾水管支撑结构刚度不足，压力脉动引发结构共振", "type": "Cause"}, {"id": "cause_013", "name": "机组长期受水力脉动、机械振动交变载荷作用，顶盖螺栓产生金属疲劳，强度逐步下降", "type": "Cause"}, {"id": "cause_014", "name": "检修时螺栓预紧力施加不均匀，部分螺栓受力过载，加速疲劳断裂", "type": "Cause"}, {"id": "cause_015", "name": "未按周期对螺栓进行无损探伤检测，螺栓材质老化、裂纹缺陷未及时发现", "type": "Cause"}, {"id": "cause_016", "name": "顶盖密封失效，水流渗漏加剧结构振动，进一步增大螺栓受力", "type": "Cause"}, {"id": "cause_017", "name": "密封环、填料等密封部件长期运行老化、磨损，弹性失效，密封性能丧失", "type": "Cause"}, {"id": "cause_018", "name": "机组主轴径向摆度偏大，密封件偏磨严重，局部密封间隙超标", "type": "Cause"}, {"id": "cause_019", "name": "密封冷却水压力调节不当，水压过高或过低，破坏密封水膜平衡", "type": "Cause"}, {"id": "cause_020", "name": "机组振动超标，加速密封部件机械磨损，缩短使用寿命", "type": "Cause"}, {"id": "cause_021", "name": "转轮内部液压操作系统油压不足，油路堵塞、密封渗漏，液压动力不足", "type": "Cause"}, {"id": "cause_022", "name": "叶片枢轴部位锈蚀、泥沙杂质卡阻，转动阻力增大", "type": "Cause"}, {"id": "cause_023", "name": "操作机构连杆、拐臂磨损严重，配合间隙过大，传动失效", "type": "Cause"}, {"id": "cause_024", "name": "转轮轮叶密封破损，漏油、进水，内部油质劣化，润滑效果丧失", "type": "Cause"}, {"id": "cause_025", "name": "轴承冷却器堵塞、冷却水管路断裂，冷却水断流或流量不足，散热失效", "type": "Cause"}, {"id": "cause_026", "name": "油盆密封破损漏油，油位过低，轴瓦润滑条件恶化", "type": "Cause"}, {"id": "cause_027", "name": "轴瓦安装间隙过小，运行中摩擦产生大量热量，无法及时散出", "type": "Cause"}, {"id": "cause_028", "name": "机组振动、摆度超标，轴瓦受力不均，加剧局部磨损发热", "type": "Cause"}, {"id": "cause_029", "name": "润滑油长期未更换，杂质超标、润滑性能衰减", "type": "Cause"}, {"id": "cause_030", "name": "机组长期振动，定子绕组端部绑扎松动，线棒绝缘层相互摩擦磨损，绝缘性能下降", "type": "Cause"}, {"id": "cause_031", "name": "机房潮湿、粉尘及油污堆积，附着在绕组表面，降低绝缘强度", "type": "Cause"}, {"id": "cause_032", "name": "遭受雷击、操作过电压冲击，击穿绕组绝缘", "type": "Cause"}, {"id": "cause_033", "name": "定子冷却系统故障，绕组温度过高，加速绝缘老化失效", "type": "Cause"}, {"id": "cause_034", "name": "调速器内部协联曲线漂移、参数丢失，控制逻辑紊乱", "type": "Cause"}, {"id": "cause_035", "name": "轮叶、导叶位置反馈传感器失灵、零点漂移，信号传输失真", "type": "Cause"}, {"id": "cause_036", "name": "机械传动连杆、拐臂磨损严重，配合间隙过大，传动精度不足", "type": "Cause"}, {"id": "cause_037", "name": "调速器液压系统故障，油压波动，执行机构动作滞后", "type": "Cause"}, {"id": "ind_001", "name": "振动与摆度超标", "type": "Inducement"}, {"id": "ind_002", "name": "泥沙磨损与水流冲刷", "type": "Inducement"}, {"id": "ind_003", "name": "工况偏离最优运行区", "type": "Inducement"}, {"id": "ind_004", "name": "部件老化与疲劳失效", "type": "Inducement"}, {"id": "ind_005", "name": "运行环境与介质劣化", "type": "Inducement"}, {"id": "ind_006", "name": "控制参数漂移与元件失灵", "type": "Inducement"}, {"id": "ind_007", "name": "外部电气冲击", "type": "Inducement"}, {"id": "comp_001", "name": "转轮叶片", "type": "Component"}, {"id": "comp_002", "name": "转轮室", "type": "Component"}, {"id": "comp_003", "name": "推力轴承", "type": "Component"}, {"id": "comp_004", "name": "上机架", "type": "Component"}, {"id": "comp_005", "name": "导水机构", "type": "Component"}, {"id": "comp_006", "name": "尾水管", "type": "Component"}, {"id": "comp_007", "name": "顶盖", "type": "Component"}, {"id": "comp_008", "name": "主轴密封", "type": "Component"}, {"id": "comp_009", "name": "水导轴承", "type": "Component"}, {"id": "comp_010", "name": "定子绕组", "type": "Component"}, {"id": "comp_011", "name": "导叶", "type": "Component"}, {"id": "comp_012", "name": "轮叶", "type": "Component"}, {"id": "comp_013", "name": "调速器", "type": "Component"}, {"id": "symptom_001", "name": "水流噪声异常增大", "type": "Symptom"}, {"id": "symptom_002", "name": "有功出力明显下降", "type": "Symptom"}, {"id": "symptom_003", "name": "发电效率持续降低", "type": "Symptom"}, {"id": "symptom_004", "name": "转轮叶片表面出现蜂窝状空蚀坑、边缘磨损变薄", "type": "Symptom"}, {"id": "symptom_005", "name": "转轮室壁面被水流冲刷破损", "type": "Symptom"}, {"id": "symptom_006", "name": "机组振动、摆度超标", "type": "Symptom"}, {"id": "symptom_007", "name": "顶盖及尾水管压力脉动异常", "type": "Symptom"}, {"id": "symptom_008", "name": "转子出现向上窜动（抬机）现象", "type": "Symptom"}, {"id": "symptom_009", "name": "推力轴承瓦温急剧升高", "type": "Symptom"}, {"id": "symptom_010", "name": "碳刷大量折断、滑环损伤", "type": "Symptom"}, {"id": "symptom_011", "name": "严重时出现上机架变形、导水机构部件损坏", "type": "Symptom"}, {"id": "symptom_012", "name": "机组保护装置动作跳闸", "type": "Symptom"}, {"id": "symptom_013", "name": "厂房、尾水管管壁出现低频共振", "type": "Symptom"}, {"id": "symptom_014", "name": "顶盖振动、摆度数值超标", "type": "Symptom"}, {"id": "symptom_015", "name": "尾水管压力脉动剧烈", "type": "Symptom"}, {"id": "symptom_016", "name": "机组负荷小幅波动", "type": "Symptom"}, {"id": "symptom_017", "name": "伴随沉闷水流异响", "type": "Symptom"}, {"id": "symptom_018", "name": "机组运行中突发局部金属异响", "type": "Symptom"}, {"id": "symptom_019", "name": "顶盖漏水现象急剧加剧", "type": "Symptom"}, {"id": "symptom_020", "name": "顶盖排水泵频繁启动且无法维持正常水位", "type": "Symptom"}, {"id": "symptom_021", "name": "机组振动、摆度突然超标，运行稳定性大幅下降", "type": "Symptom"}, {"id": "symptom_022", "name": "主轴密封部位持续大量渗水", "type": "Symptom"}, {"id": "symptom_023", "name": "顶盖集水井水位快速上涨", "type": "Symptom"}, {"id": "symptom_024", "name": "排水泵长时间满负荷运行", "type": "Symptom"}, {"id": "symptom_025", "name": "密封装置出现发热、异常磨损现象", "type": "Symptom"}, {"id": "symptom_026", "name": "严重时水流渗入轴承油槽", "type": "Symptom"}, {"id": "symptom_027", "name": "转轮叶片无法正常调节角度", "type": "Symptom"}, {"id": "symptom_028", "name": "导叶与轮叶协联关系失调", "type": "Symptom"}, {"id": "symptom_029", "name": "机组出力调节迟缓、响应滞后", "type": "Symptom"}, {"id": "symptom_030", "name": "发电效率大幅降低", "type": "Symptom"}, {"id": "symptom_031", "name": "调节时出现卡滞、异响，严重时叶片完全无法动作", "type": "Symptom"}, {"id": "symptom_032", "name": "水导轴承瓦温急剧升高，超出报警阈值甚至触发保护跳闸", "type": "Symptom"}, {"id": "symptom_033", "name": "润滑油颜色发黑、变质", "type": "Symptom"}, {"id": "symptom_034", "name": "油位异常下降", "type": "Symptom"}, {"id": "symptom_035", "name": "停机检查可见轴瓦合金层拉伤、熔化，主轴颈磨损", "type": "Symptom"}, {"id": "symptom_036", "name": "机组差动保护、接地保护动作紧急跳闸", "type": "Symptom"}, {"id": "symptom_037", "name": "定子绕组端部发热、冒烟", "type": "Symptom"}, {"id": "symptom_038", "name": "绝缘层破损、烧焦", "type": "Symptom"}, {"id": "symptom_039", "name": "绝缘电阻检测数值远低于标准值", "type": "Symptom"}, {"id": "symptom_040", "name": "机组无法重启", "type": "Symptom"}, {"id": "symptom_041", "name": "机组负荷调节不稳定，波动幅度大", "type": "Symptom"}, {"id": "symptom_042", "name": "调节响应迟缓", "type": "Symptom"}, {"id": "symptom_043", "name": "振动、摆度超标", "type": "Symptom"}, {"id": "symptom_044", "name": "水能利用率大幅下降", "type": "Symptom"}, {"id": "symptom_045", "name": "转桨式机组无法实现高效协联运行", "type": "Symptom"}, {"id": "treatment_001", "name": "紧急停机，打磨清理空蚀磨损部位，同材质不锈钢焊条补焊，恢复叶片水力线型", "type": "Treatment"}, {"id": "treatment_002", "name": "喷涂高分子抗磨抗空蚀复合涂层，提升表面防护性能", "type": "Treatment"}, {"id": "treatment_003", "name": "重新测量并调整转轮叶片与转轮室间隙，使其符合设计标准", "type": "Treatment"}, {"id": "treatment_004", "name": "优化运行调度，汛期高含沙量时段避开空蚀严重工况，控制机组在高效稳定负荷区间运行", "type": "Treatment"}, {"id": "treatment_005", "name": "紧急停机，检查推力瓦、主轴、上机架及导水机构，更换烧损推力瓦、断裂碳刷及变形部件", "type": "Treatment"}, {"id": "treatment_006", "name": "拆解检修调速器，优化导叶关闭规律，设置分段关闭延时，降低关闭速率", "type": "Treatment"}, {"id": "treatment_007", "name": "校验真空破坏阀、过速保护装置，确保动作灵敏可靠，完善防抬机保护逻辑", "type": "Treatment"}, {"id": "treatment_008", "name": "检测推力轴承限位装置，修复或更换失效部件，提升轴向承载与限位能力", "type": "Treatment"}, {"id": "treatment_009", "name": "划定机组低负荷振动禁止运行区间，指导运行人员避开该工况操作", "type": "Treatment"}, {"id": "treatment_010", "name": "检修尾水管自然补气或强制补气装置，清理堵塞管路，确保补气通畅", "type": "Treatment"}, {"id": "treatment_011", "name": "加固尾水管管壁及支撑结构，提升结构刚度，抑制共振", "type": "Treatment"}, {"id": "treatment_012", "name": "优化导叶与轮叶协联关系，改善水流进流条件，减少涡带形成", "type": "Treatment"}, {"id": "treatment_013", "name": "紧急停机，排查断裂螺栓位置，全面检测所有顶盖螺栓，更换全部疲劳、损伤螺栓，选用高强度专用螺栓", "type": "Treatment"}, {"id": "treatment_014", "name": "按设备检修工艺规范，采用扭矩扳手均匀施加预紧力，确保各螺栓受力一致", "type": "Treatment"}, {"id": "treatment_015", "name": "修复顶盖密封装置，消除漏水问题，减少水流对顶盖的冲击", "type": "Treatment"}, {"id": "treatment_016", "name": "对螺栓进行磁粉、超声波无损探伤，确认无缺陷后重新组装", "type": "Treatment"}, {"id": "treatment_017", "name": "停机拆解主轴密封装置，更换老化密封环、磨损填料，选用耐磨损、高弹性密封配件", "type": "Treatment"}, {"id": "treatment_018", "name": "检测主轴摆度，进行校正处理，调整密封装置与主轴同心度", "type": "Treatment"}, {"id": "treatment_019", "name": "重新调节密封冷却水压力，使其符合设计参数，形成稳定密封水膜", "type": "Treatment"}, {"id": "treatment_020", "name": "清理密封部位杂质、泥沙，避免颗粒杂质划伤密封件", "type": "Treatment"}, {"id": "treatment_021", "name": "检修转轮液压系统，排查油路堵塞、渗漏点，修复密封、疏通管路，恢复额定操作油压", "type": "Treatment"}, {"id": "treatment_022", "name": "拆解转轮体，清理内部泥沙杂质，对枢轴进行除锈、润滑处理，更换老化密封件", "type": "Treatment"}, {"id": "treatment_023", "name": "更换磨损连杆、拐臂部件，调整机械配合间隙，确保传动精准顺畅", "type": "Treatment"}, {"id": "treatment_024", "name": "更换转轮体内劣化透平油，打压试验确认无渗漏后，重新投入运行", "type": "Treatment"}, {"id": "treatment_025", "name": "紧急停机，拆解水导轴承，更换熔化、拉伤的轴瓦，修复主轴颈损伤部位", "type": "Treatment"}, {"id": "treatment_026", "name": "清洗轴承冷却器，疏通堵塞管路，修复渗漏点，恢复冷却水正常供应", "type": "Treatment"}, {"id": "treatment_027", "name": "补充或更换合格润滑油，调整油位至标准范围，重新校准轴瓦间隙", "type": "Treatment"}, {"id": "treatment_028", "name": "加装轴承温度、油位在线监测装置，设置超限报警与自动停机联锁", "type": "Treatment"}, {"id": "treatment_029", "name": "完全停电、放电后，检测定子绕组绝缘电阻，定位故障线棒位置", "type": "Treatment"}, {"id": "treatment_030", "name": "清理绕组表面粉尘、油污，修补破损绝缘层，重新绑扎加固绕组端部", "type": "Treatment"}, {"id": "treatment_031", "name": "严重损坏时更换故障线棒，进行耐压试验，合格后方可重启", "type": "Treatment"}, {"id": "treatment_032", "name": "检修定子冷却系统，改善机房通风防潮条件，加装防雷过电压保护装置", "type": "Treatment"}, {"id": "treatment_033", "name": "重新录入机组标准协联特性曲线，校准调速器控制参数，优化协联关系", "type": "Treatment"}, {"id": "treatment_034", "name": "校验、更换故障位置反馈传感器，重新校准零点，确保信号传输精准", "type": "Treatment"}, {"id": "treatment_035", "name": "调整机械传动机构间隙，紧固连接部件，更换磨损配件，消除传动误差", "type": "Treatment"}, {"id": "treatment_036", "name": "检修调速器液压系统，稳定操作油压，确保执行机构动作灵敏", "type": "Treatment"}, {"id": "prevention_001", "name": "定期开展转轮外观巡检，每年度大修时全面检测空蚀、磨损情况", "type": "Prevention"}, {"id": "prevention_002", "name": "优化机组运行曲线，划定低效振动禁止运行区", "type": "Prevention"}, {"id": "prevention_003", "name": "定期维护补气装置，改善尾水管水流流态", "type": "Prevention"}, {"id": "prevention_004", "name": "定期校验调速器控制参数与保护装置，每年开展甩负荷试验，优化导叶关闭曲线", "type": "Prevention"}, {"id": "prevention_005", "name": "加强推力轴承状态监测，完善温度、位移在线监测报警功能", "type": "Prevention"}, {"id": "prevention_006", "name": "建立机组运行工况优化台账，低负荷时段优先调整机组组合，避免单机低负荷运行", "type": "Prevention"}, {"id": "prevention_007", "name": "定期维护补气装置，确保其正常投运", "type": "Prevention"}, {"id": "prevention_008", "name": "每年度大修时对顶盖螺栓进行100%无损探伤，建立螺栓寿命台账，到期强制更换", "type": "Prevention"}, {"id": "prevention_009", "name": "优化机组运行工况，降低异常振动，减少螺栓交变受力", "type": "Prevention"}, {"id": "prevention_010", "name": "定期检查主轴密封运行状态，每2-3年更换密封易损件", "type": "Prevention"}, {"id": "prevention_011", "name": "实时监测密封水压、漏水流量，发现异常及时调整", "type": "Prevention"}, {"id": "prevention_012", "name": "加强机组振动管控，降低摆度值", "type": "Prevention"}, {"id": "prevention_013", "name": "定期检测转轮液压系统油压、油质，每年滤油或换油", "type": "Prevention"}, {"id": "prevention_014", "name": "加强转轮密封巡检，避免泥沙进入", "type": "Prevention"}, {"id": "prevention_015", "name": "定期校准叶片协联关系，确保调节灵活", "type": "Prevention"}, {"id": "prevention_016", "name": "定期清洗冷却器，检测冷却水流量、压力", "type": "Prevention"}, {"id": "prevention_017", "name": "每年度更换润滑油，检测油质", "type": "Prevention"}, {"id": "prevention_018", "name": "实时监测轴承瓦温、振动数据，发现异常及时排查", "type": "Prevention"}, {"id": "prevention_019", "name": "严格控制机组振动与摆度", "type": "Prevention"}, {"id": "prevention_020", "name": "定期检测定子绕组绝缘电阻，每年开展预防性试验", "type": "Prevention"}, {"id": "prevention_021", "name": "加强机房防潮、防尘管理，清理绕组积污", "type": "Prevention"}, {"id": "prevention_022", "name": "加固绕组端部绑扎，定期检查冷却系统运行状态", "type": "Prevention"}, {"id": "prevention_023", "name": "定期校准调速器协联参数与反馈传感器，每年开展协联试验", "type": "Prevention"}, {"id": "prevention_024", "name": "维护调速器液压系统，确保油压稳定", "type": "Prevention"}, {"id": "prevention_025", "name": "及时更换老化传动部件，保障传动精度", "type": "Prevention"}, {"id": "system_001", "name": "水力系统", "type": "System"}, {"id": "system_002", "name": "机械结构", "type": "System"}, {"id": "system_003", "name": "轴承及润滑系统", "type": "System"}, {"id": "system_004", "name": "电气系统", "type": "System"}, {"id": "system_005", "name": "调速控制系统", "type": "System"}, {"id": "unit_001", "name": "轴流式机组", "type": "UnitType"}, {"id": "unit_002", "name": "转桨式机组", "type": "UnitType"}], "links": [{"source": "fault_001", "target": "system_001", "type": "属于"}, {"source": "fault_002", "target": "system_001", "type": "属于"}, {"source": "fault_003", "target": "system_001", "type": "属于"}, {"source": "fault_004", "target": "system_002", "type": "属于"}, {"source": "fault_005", "target": "system_002", "type": "属于"}, {"source": "fault_006", "target": "system_002", "type": "属于"}, {"source": "fault_007", "target": "system_003", "type": "属于"}, {"source": "fault_008", "target": "system_004", "type": "属于"}, {"source": "fault_009", "target": "system_005", "type": "属于"}, {"source": "fault_001", "target": "unit_001", "type": "适用机组"}, {"source": "fault_002", "target": "unit_001", "type": "适用机组"}, {"source": "fault_003", "target": "unit_001", "type": "适用机组"}, {"source": "fault_004", "target": "unit_001", "type": "适用机组"}, {"source": "fault_005", "target": "unit_001", "type": "适用机组"}, {"source": "fault_006", "target": "unit_002", "type": "适用机组"}, {"source": "fault_007", "target": "unit_001", "type": "适用机组"}, {"source": "fault_008", "target": "unit_001", "type": "适用机组"}, {"source": "fault_009", "target": "unit_002", "type": "适用机组"}, {"source": "fault_001", "target": "symptom_001", "type": "表现为"}, {"source": "fault_001", "target": "symptom_002", "type": "表现为"}, {"source": "fault_001", "target": "symptom_003", "type": "表现为"}, {"source": "fault_001", "target": "symptom_004", "type": "表现为"}, {"source": "fault_001", "target": "symptom_005", "type": "表现为"}, {"source": "fault_001", "target": "symptom_006", "type": "表现为"}, {"source": "fault_001", "target": "symptom_007", "type": "表现为"}, {"source": "fault_002", "target": "symptom_008", "type": "表现为"}, {"source": "fault_002", "target": "symptom_009", "type": "表现为"}, {"source": "fault_002", "target": "symptom_010", "type": "表现为"}, {"source": "fault_002", "target": "symptom_011", "type": "表现为"}, {"source": "fault_002", "target": "symptom_012", "type": "表现为"}, {"source": "fault_003", "target": "symptom_013", "type": "表现为"}, {"source": "fault_003", "target": "symptom_014", "type": "表现为"}, {"source": "fault_003", "target": "symptom_015", "type": "表现为"}, {"source": "fault_003", "target": "symptom_016", "type": "表现为"}, {"source": "fault_003", "target": "symptom_017", "type": "表现为"}, {"source": "fault_004", "target": "symptom_018", "type": "表现为"}, {"source": "fault_004", "target": "symptom_019", "type": "表现为"}, {"source": "fault_004", "target": "symptom_020", "type": "表现为"}, {"source": "fault_004", "target": "symptom_021", "type": "表现为"}, {"source": "fault_005", "target": "symptom_022", "type": "表现为"}, {"source": "fault_005", "target": "symptom_023", "type": "表现为"}, {"source": "fault_005", "target": "symptom_024", "type": "表现为"}, {"source": "fault_005", "target": "symptom_025", "type": "表现为"}, {"source": "fault_005", "target": "symptom_026", "type": "表现为"}, {"source": "fault_006", "target": "symptom_027", "type": "表现为"}, {"source": "fault_006", "target": "symptom_028", "type": "表现为"}, {"source": "fault_006", "target": "symptom_029", "type": "表现为"}, {"source": "fault_006", "target": "symptom_030", "type": "表现为"}, {"source": "fault_006", "target": "symptom_031", "type": "表现为"}, {"source": "fault_007", "target": "symptom_032", "type": "表现为"}, {"source": "fault_007", "target": "symptom_033", "type": "表现为"}, {"source": "fault_007", "target": "symptom_034", "type": "表现为"}, {"source": "fault_007", "target": "symptom_035", "type": "表现为"}, {"source": "fault_008", "target": "symptom_036", "type": "表现为"}, {"source": "fault_008", "target": "symptom_037", "type": "表现为"}, {"source": "fault_008", "target": "symptom_038", "type": "表现为"}, {"source": "fault_008", "target": "symptom_039", "type": "表现为"}, {"source": "fault_008", "target": "symptom_040", "type": "表现为"}, {"source": "fault_009", "target": "symptom_041", "type": "表现为"}, {"source": "fault_009", "target": "symptom_042", "type": "表现为"}, {"source": "fault_009", "target": "symptom_043", "type": "表现为"}, {"source": "fault_009", "target": "symptom_044", "type": "表现为"}, {"source": "fault_009", "target": "symptom_045", "type": "表现为"}, {"source": "cause_001", "target": "fault_001", "type": "导致"}, {"source": "cause_002", "target": "fault_001", "type": "导致"}, {"source": "cause_003", "target": "fault_001", "type": "导致"}, {"source": "cause_004", "target": "fault_001", "type": "导致"}, {"source": "cause_005", "target": "fault_002", "type": "导致"}, {"source": "cause_006", "target": "fault_002", "type": "导致"}, {"source": "cause_007", "target": "fault_002", "type": "导致"}, {"source": "cause_008", "target": "fault_002", "type": "导致"}, {"source": "cause_009", "target": "fault_003", "type": "导致"}, {"source": "cause_010", "target": "fault_003", "type": "导致"}, {"source": "cause_011", "target": "fault_003", "type": "导致"}, {"source": "cause_012", "target": "fault_003", "type": "导致"}, {"source": "cause_013", "target": "fault_004", "type": "导致"}, {"source": "cause_014", "target": "fault_004", "type": "导致"}, {"source": "cause_015", "target": "fault_004", "type": "导致"}, {"source": "cause_016", "target": "fault_004", "type": "导致"}, {"source": "cause_017", "target": "fault_005", "type": "导致"}, {"source": "cause_018", "target": "fault_005", "type": "导致"}, {"source": "cause_019", "target": "fault_005", "type": "导致"}, {"source": "cause_020", "target": "fault_005", "type": "导致"}, {"source": "cause_021", "target": "fault_006", "type": "导致"}, {"source": "cause_022", "target": "fault_006", "type": "导致"}, {"source": "cause_023", "target": "fault_006", "type": "导致"}, {"source": "cause_024", "target": "fault_006", "type": "导致"}, {"source": "cause_025", "target": "fault_007", "type": "导致"}, {"source": "cause_026", "target": "fault_007", "type": "导致"}, {"source": "cause_027", "target": "fault_007", "type": "导致"}, {"source": "cause_028", "target": "fault_007", "type": "导致"}, {"source": "cause_029", "target": "fault_007", "type": "导致"}, {"source": "cause_030", "target": "fault_008", "type": "导致"}, {"source": "cause_031", "target": "fault_008", "type": "导致"}, {"source": "cause_032", "target": "fault_008", "type": "导致"}, {"source": "cause_033", "target": "fault_008", "type": "导致"}, {"source": "cause_034", "target": "fault_009", "type": "导致"}, {"source": "cause_035", "target": "fault_009", "type": "导致"}, {"source": "cause_036", "target": "fault_009", "type": "导致"}, {"source": "cause_037", "target": "fault_009", "type": "导致"}, {"source": "ind_002", "target": "cause_001", "type": "导致"}, {"source": "ind_003", "target": "cause_001", "type": "导致"}, {"source": "ind_002", "target": "cause_002", "type": "导致"}, {"source": "ind_002", "target": "cause_003", "type": "导致"}, {"source": "ind_004", "target": "cause_003", "type": "导致"}, {"source": "ind_002", "target": "cause_004", "type": "导致"}, {"source": "ind_004", "target": "cause_004", "type": "导致"}, {"source": "ind_001", "target": "cause_005", "type": "导致"}, {"source": "ind_004", "target": "cause_006", "type": "导致"}, {"source": "ind_004", "target": "cause_007", "type": "导致"}, {"source": "ind_003", "target": "cause_008", "type": "导致"}, {"source": "ind_001", "target": "cause_009", "type": "导致"}, {"source": "ind_003", "target": "cause_009", "type": "导致"}, {"source": "ind_001", "target": "cause_010", "type": "导致"}, {"source": "ind_003", "target": "cause_010", "type": "导致"}, {"source": "ind_001", "target": "cause_011", "type": "导致"}, {"source": "ind_001", "target": "cause_012", "type": "导致"}, {"source": "ind_001", "target": "cause_013", "type": "导致"}, {"source": "ind_004", "target": "cause_013", "type": "导致"}, {"source": "ind_004", "target": "cause_014", "type": "导致"}, {"source": "ind_004", "target": "cause_015", "type": "导致"}, {"source": "ind_001", "target": "cause_016", "type": "导致"}, {"source": "ind_004", "target": "cause_017", "type": "导致"}, {"source": "ind_001", "target": "cause_018", "type": "导致"}, {"source": "ind_003", "target": "cause_019", "type": "导致"}, {"source": "ind_001", "target": "cause_020", "type": "导致"}, {"source": "ind_004", "target": "cause_020", "type": "导致"}, {"source": "ind_004", "target": "cause_021", "type": "导致"}, {"source": "ind_002", "target": "cause_022", "type": "导致"}, {"source": "ind_004", "target": "cause_022", "type": "导致"}, {"source": "ind_004", "target": "cause_023", "type": "导致"}, {"source": "ind_004", "target": "cause_024", "type": "导致"}, {"source": "ind_005", "target": "cause_024", "type": "导致"}, {"source": "ind_004", "target": "cause_025", "type": "导致"}, {"source": "ind_004", "target": "cause_026", "type": "导致"}, {"source": "ind_005", "target": "cause_026", "type": "导致"}, {"source": "ind_004", "target": "cause_027", "type": "导致"}, {"source": "ind_001", "target": "cause_028", "type": "导致"}, {"source": "ind_004", "target": "cause_028", "type": "导致"}, {"source": "ind_002", "target": "cause_029", "type": "导致"}, {"source": "ind_004", "target": "cause_029", "type": "导致"}, {"source": "ind_001", "target": "cause_030", "type": "导致"}, {"source": "ind_004", "target": "cause_030", "type": "导致"}, {"source": "ind_005", "target": "cause_031", "type": "导致"}, {"source": "ind_007", "target": "cause_032", "type": "导致"}, {"source": "ind_004", "target": "cause_033", "type": "导致"}, {"source": "ind_006", "target": "cause_034", "type": "导致"}, {"source": "ind_006", "target": "cause_035", "type": "导致"}, {"source": "ind_004", "target": "cause_036", "type": "导致"}, {"source": "ind_006", "target": "cause_037", "type": "导致"}, {"source": "fault_001", "target": "treatment_001", "type": "采用"}, {"source": "fault_001", "target": "treatment_002", "type": "采用"}, {"source": "fault_001", "target": "treatment_003", "type": "采用"}, {"source": "fault_001", "target": "treatment_004", "type": "采用"}, {"source": "fault_002", "target": "treatment_005", "type": "采用"}, {"source": "fault_002", "target": "treatment_006", "type": "采用"}, {"source": "fault_002", "target": "treatment_007", "type": "采用"}, {"source": "fault_002", "target": "treatment_008", "type": "采用"}, {"source": "fault_003", "target": "treatment_009", "type": "采用"}, {"source": "fault_003", "target": "treatment_010", "type": "采用"}, {"source": "fault_003", "target": "treatment_011", "type": "采用"}, {"source": "fault_003", "target": "treatment_012", "type": "采用"}, {"source": "fault_004", "target": "treatment_013", "type": "采用"}, {"source": "fault_004", "target": "treatment_014", "type": "采用"}, {"source": "fault_004", "target": "treatment_015", "type": "采用"}, {"source": "fault_004", "target": "treatment_016", "type": "采用"}, {"source": "fault_005", "target": "treatment_017", "type": "采用"}, {"source": "fault_005", "target": "treatment_018", "type": "采用"}, {"source": "fault_005", "target": "treatment_019", "type": "采用"}, {"source": "fault_005", "target": "treatment_020", "type": "采用"}, {"source": "fault_006", "target": "treatment_021", "type": "采用"}, {"source": "fault_006", "target": "treatment_022", "type": "采用"}, {"source": "fault_006", "target": "treatment_023", "type": "采用"}, {"source": "fault_006", "target": "treatment_024", "type": "采用"}, {"source": "fault_007", "target": "treatment_025", "type": "采用"}, {"source": "fault_007", "target": "treatment_026", "type": "采用"}, {"source": "fault_007", "target": "treatment_027", "type": "采用"}, {"source": "fault_007", "target": "treatment_028", "type": "采用"}, {"source": "fault_008", "target": "treatment_029", "type": "采用"}, {"source": "fault_008", "target": "treatment_030", "type": "采用"}, {"source": "fault_008", "target": "treatment_031", "type": "采用"}, {"source": "fault_008", "target": "treatment_032", "type": "采用"}, {"source": "fault_009", "target": "treatment_033", "type": "采用"}, {"source": "fault_009", "target": "treatment_034", "type": "采用"}, {"source": "fault_009", "target": "treatment_035", "type": "采用"}, {"source": "fault_009", "target": "treatment_036", "type": "采用"}, {"source": "fault_001", "target": "prevention_001", "type": "预防措施为"}, {"source": "fault_001", "target": "prevention_002", "type": "预防措施为"}, {"source": "fault_001", "target": "prevention_003", "type": "预防措施为"}, {"source": "fault_002", "target": "prevention_004", "type": "预防措施为"}, {"source": "fault_002", "target": "prevention_005", "type": "预防措施为"}, {"source": "fault_003", "target": "prevention_006", "type": "预防措施为"}, {"source": "fault_003", "target": "prevention_007", "type": "预防措施为"}, {"source": "fault_004", "target": "prevention_008", "type": "预防措施为"}, {"source": "fault_004", "target": "prevention_009", "type": "预防措施为"}, {"source": "fault_005", "target": "prevention_010", "type": "预防措施为"}, {"source": "fault_005", "target": "prevention_011", "type": "预防措施为"}, {"source": "fault_005", "target": "prevention_012", "type": "预防措施为"}, {"source": "fault_006", "target": "prevention_013", "type": "预防措施为"}, {"source": "fault_006", "target": "prevention_014", "type": "预防措施为"}, {"source": "fault_006", "target": "prevention_015", "type": "预防措施为"}, {"source": "fault_007", "target": "prevention_016", "type": "预防措施为"}, {"source": "fault_007", "target": "prevention_017", "type": "预防措施为"}, {"source": "fault_007", "target": "prevention_018", "type": "预防措施为"}, {"source": "fault_007", "target": "prevention_019", "type": "预防措施为"}, {"source": "fault_008", "target": "prevention_020", "type": "预防措施为"}, {"source": "fault_008", "target": "prevention_021", "type": "预防措施为"}, {"source": "fault_008", "target": "prevention_022", "type": "预防措施为"}, {"source": "fault_009", "target": "prevention_023", "type": "预防措施为"}, {"source": "fault_009", "target": "prevention_024", "type": "预防措施为"}, {"source": "fault_009", "target": "prevention_025", "type": "预防措施为"}, {"source": "fault_001", "target": "comp_001", "type": "发生在"}, {"source": "fault_001", "target": "comp_002", "type": "发生在"}, {"source": "fault_002", "target": "comp_003", "type": "发生在"}, {"source": "fault_002", "target": "comp_004", "type": "发生在"}, {"source": "fault_002", "target": "comp_005", "type": "发生在"}, {"source": "fault_003", "target": "comp_006", "type": "发生在"}, {"source": "fault_003", "target": "comp_007", "type": "发生在"}, {"source": "fault_004", "target": "comp_007", "type": "发生在"}, {"source": "fault_005", "target": "comp_008", "type": "发生在"}, {"source": "fault_006", "target": "comp_001", "type": "发生在"}, {"source": "fault_007", "target": "comp_009", "type": "发生在"}, {"source": "fault_008", "target": "comp_010", "type": "发生在"}, {"source": "fault_009", "target": "comp_011", "type": "发生在"}, {"source": "fault_009", "target": "comp_012", "type": "发生在"}, {"source": "fault_009", "target": "comp_013", "type": "发生在"}, {"source": "cause_001", "target": "comp_001", "type": "源于"}, {"source": "cause_001", "target": "comp_002", "type": "源于"}, {"source": "cause_002", "target": "comp_001", "type": "源于"}, {"source": "cause_002", "target": "comp_002", "type": "源于"}, {"source": "cause_003", "target": "comp_001", "type": "源于"}, {"source": "cause_003", "target": "comp_002", "type": "源于"}, {"source": "cause_004", "target": "comp_001", "type": "源于"}, {"source": "cause_004", "target": "comp_002", "type": "源于"}, {"source": "cause_005", "target": "comp_003", "type": "源于"}, {"source": "cause_005", "target": "comp_004", "type": "源于"}, {"source": "cause_005", "target": "comp_005", "type": "源于"}, {"source": "cause_006", "target": "comp_003", "type": "源于"}, {"source": "cause_006", "target": "comp_004", "type": "源于"}, {"source": "cause_006", "target": "comp_005", "type": "源于"}, {"source": "cause_007", "target": "comp_003", "type": "源于"}, {"source": "cause_007", "target": "comp_004", "type": "源于"}, {"source": "cause_007", "target": "comp_005", "type": "源于"}, {"source": "cause_008", "target": "comp_003", "type": "源于"}, {"source": "cause_008", "target": "comp_004", "type": "源于"}, {"source": "cause_008", "target": "comp_005", "type": "源于"}, {"source": "cause_009", "target": "comp_006", "type": "源于"}, {"source": "cause_009", "target": "comp_007", "type": "源于"}, {"source": "cause_010", "target": "comp_006", "type": "源于"}, {"source": "cause_010", "target": "comp_007", "type": "源于"}, {"source": "cause_011", "target": "comp_006", "type": "源于"}, {"source": "cause_011", "target": "comp_007", "type": "源于"}, {"source": "cause_012", "target": "comp_006", "type": "源于"}, {"source": "cause_012", "target": "comp_007", "type": "源于"}, {"source": "cause_013", "target": "comp_007", "type": "源于"}, {"source": "cause_014", "target": "comp_007", "type": "源于"}, {"source": "cause_015", "target": "comp_007", "type": "源于"}, {"source": "cause_016", "target": "comp_007", "type": "源于"}, {"source": "cause_017", "target": "comp_008", "type": "源于"}, {"source": "cause_018", "target": "comp_008", "type": "源于"}, {"source": "cause_019", "target": "comp_008", "type": "源于"}, {"source": "cause_020", "target": "comp_008", "type": "源于"}, {"source": "cause_021", "target": "comp_001", "type": "源于"}, {"source": "cause_022", "target": "comp_001", "type": "源于"}, {"source": "cause_023", "target": "comp_001", "type": "源于"}, {"source": "cause_024", "target": "comp_001", "type": "源于"}, {"source": "cause_025", "target": "comp_009", "type": "源于"}, {"source": "cause_026", "target": "comp_009", "type": "源于"}, {"source": "cause_027", "target": "comp_009", "type": "源于"}, {"source": "cause_028", "target": "comp_009", "type": "源于"}, {"source": "cause_029", "target": "comp_009", "type": "源于"}, {"source": "cause_030", "target": "comp_010", "type": "源于"}, {"source": "cause_031", "target": "comp_010", "type": "源于"}, {"source": "cause_032", "target": "comp_010", "type": "源于"}, {"source": "cause_033", "target": "comp_010", "type": "源于"}, {"source": "cause_034", "target": "comp_011", "type": "源于"}, {"source": "cause_034", "target": "comp_012", "type": "源于"}, {"source": "cause_034", "target": "comp_013", "type": "源于"}, {"source": "cause_035", "target": "comp_011", "type": "源于"}, {"source": "cause_035", "target": "comp_012", "type": "源于"}, {"source": "cause_035", "target": "comp_013", "type": "源于"}, {"source": "cause_036", "target": "comp_011", "type": "源于"}, {"source": "cause_036", "target": "comp_012", "type": "源于"}, {"source": "cause_036", "target": "comp_013", "type": "源于"}, {"source": "cause_037", "target": "comp_011", "type": "源于"}, {"source": "cause_037", "target": "comp_012", "type": "源于"}, {"source": "cause_037", "target": "comp_013", "type": "源于"}, {"source": "treatment_001", "target": "comp_001", "type": "修复"}, {"source": "treatment_001", "target": "comp_002", "type": "修复"}, {"source": "treatment_002", "target": "comp_001", "type": "修复"}, {"source": "treatment_002", "target": "comp_002", "type": "修复"}, {"source": "treatment_003", "target": "comp_001", "type": "修复"}, {"source": "treatment_003", "target": "comp_002", "type": "修复"}, {"source": "treatment_004", "target": "comp_001", "type": "修复"}, {"source": "treatment_004", "target": "comp_002", "type": "修复"}, {"source": "treatment_005", "target": "comp_003", "type": "修复"}, {"source": "treatment_005", "target": "comp_004", "type": "修复"}, {"source": "treatment_005", "target": "comp_005", "type": "修复"}, {"source": "treatment_006", "target": "comp_003", "type": "修复"}, {"source": "treatment_006", "target": "comp_004", "type": "修复"}, {"source": "treatment_006", "target": "comp_005", "type": "修复"}, {"source": "treatment_007", "target": "comp_003", "type": "修复"}, {"source": "treatment_007", "target": "comp_004", "type": "修复"}, {"source": "treatment_007", "target": "comp_005", "type": "修复"}, {"source": "treatment_008", "target": "comp_003", "type": "修复"}, {"source": "treatment_008", "target": "comp_004", "type": "修复"}, {"source": "treatment_008", "target": "comp_005", "type": "修复"}, {"source": "treatment_009", "target": "comp_006", "type": "修复"}, {"source": "treatment_009", "target": "comp_007", "type": "修复"}, {"source": "treatment_010", "target": "comp_006", "type": "修复"}, {"source": "treatment_010", "target": "comp_007", "type": "修复"}, {"source": "treatment_011", "target": "comp_006", "type": "修复"}, {"source": "treatment_011", "target": "comp_007", "type": "修复"}, {"source": "treatment_012", "target": "comp_006", "type": "修复"}, {"source": "treatment_012", "target": "comp_007", "type": "修复"}, {"source": "treatment_013", "target": "comp_007", "type": "修复"}, {"source": "treatment_014", "target": "comp_007", "type": "修复"}, {"source": "treatment_015", "target": "comp_007", "type": "修复"}, {"source": "treatment_016", "target": "comp_007", "type": "修复"}, {"source": "treatment_017", "target": "comp_008", "type": "修复"}, {"source": "treatment_018", "target": "comp_008", "type": "修复"}, {"source": "treatment_019", "target": "comp_008", "type": "修复"}, {"source": "treatment_020", "target": "comp_008", "type": "修复"}, {"source": "treatment_021", "target": "comp_001", "type": "修复"}, {"source": "treatment_022", "target": "comp_001", "type": "修复"}, {"source": "treatment_023", "target": "comp_001", "type": "修复"}, {"source": "treatment_024", "target": "comp_001", "type": "修复"}, {"source": "treatment_025", "target": "comp_009", "type": "修复"}, {"source": "treatment_026", "target": "comp_009", "type": "修复"}, {"source": "treatment_027", "target": "comp_009", "type": "修复"}, {"source": "treatment_028", "target": "comp_009", "type": "修复"}, {"source": "treatment_029", "target": "comp_010", "type": "修复"}, {"source": "treatment_030", "target": "comp_010", "type": "修复"}, {"source": "treatment_031", "target": "comp_010", "type": "修复"}, {"source": "treatment_032", "target": "comp_010", "type": "修复"}, {"source": "treatment_033", "target": "comp_011", "type": "修复"}, {"source": "treatment_033", "target": "comp_012", "type": "修复"}, {"source": "treatment_033", "target": "comp_013", "type": "修复"}, {"source": "treatment_034", "target": "comp_011", "type": "修复"}, {"source": "treatment_034", "target": "comp_012", "type": "修复"}, {"source": "treatment_034", "target": "comp_013", "type": "修复"}, {"source": "treatment_035", "target": "comp_011", "type": "修复"}, {"source": "treatment_035", "target": "comp_012", "type": "修复"}, {"source": "treatment_035", "target": "comp_013", "type": "修复"}, {"source": "treatment_036", "target": "comp_011", "type": "修复"}, {"source": "treatment_036", "target": "comp_012", "type": "修复"}, {"source": "treatment_036", "target": "comp_013", "type": "修复"}, {"source": "prevention_001", "target": "ind_002", "type": "抑制"}, {"source": "prevention_001", "target": "ind_004", "type": "抑制"}, {"source": "prevention_002", "target": "ind_001", "type": "抑制"}, {"source": "prevention_002", "target": "ind_003", "type": "抑制"}, {"source": "prevention_003", "target": "ind_002", "type": "抑制"}, {"source": "prevention_003", "target": "ind_004", "type": "抑制"}, {"source": "prevention_004", "target": "ind_001", "type": "抑制"}, {"source": "prevention_004", "target": "ind_004", "type": "抑制"}, {"source": "prevention_004", "target": "ind_007", "type": "抑制"}, {"source": "prevention_005", "target": "ind_001", "type": "抑制"}, {"source": "prevention_006", "target": "ind_003", "type": "抑制"}, {"source": "prevention_007", "target": "ind_002", "type": "抑制"}, {"source": "prevention_007", "target": "ind_004", "type": "抑制"}, {"source": "prevention_008", "target": "ind_004", "type": "抑制"}, {"source": "prevention_009", "target": "ind_001", "type": "抑制"}, {"source": "prevention_009", "target": "ind_003", "type": "抑制"}, {"source": "prevention_010", "target": "ind_004", "type": "抑制"}, {"source": "prevention_010", "target": "ind_005", "type": "抑制"}, {"source": "prevention_011", "target": "ind_001", "type": "抑制"}, {"source": "prevention_011", "target": "ind_005", "type": "抑制"}, {"source": "prevention_012", "target": "ind_001", "type": "抑制"}, {"source": "prevention_013", "target": "ind_004", "type": "抑制"}, {"source": "prevention_013", "target": "ind_005", "type": "抑制"}, {"source": "prevention_013", "target": "ind_006", "type": "抑制"}, {"source": "prevention_014", "target": "ind_002", "type": "抑制"}, {"source": "prevention_014", "target": "ind_005", "type": "抑制"}, {"source": "prevention_015", "target": "ind_004", "type": "抑制"}, {"source": "prevention_015", "target": "ind_006", "type": "抑制"}, {"source": "prevention_016", "target": "ind_004", "type": "抑制"}, {"source": "prevention_017", "target": "ind_004", "type": "抑制"}, {"source": "prevention_017", "target": "ind_005", "type": "抑制"}, {"source": "prevention_018", "target": "ind_001", "type": "抑制"}, {"source": "prevention_019", "target": "ind_001", "type": "抑制"}, {"source": "prevention_020", "target": "ind_004", "type": "抑制"}, {"source": "prevention_021", "target": "ind_002", "type": "抑制"}, {"source": "prevention_021", "target": "ind_005", "type": "抑制"}, {"source": "prevention_022", "target": "ind_004", "type": "抑制"}, {"source": "prevention_023", "target": "ind_003", "type": "抑制"}, {"source": "prevention_023", "target": "ind_004", "type": "抑制"}, {"source": "prevention_023", "target": "ind_006", "type": "抑制"}, {"source": "prevention_024", "target": "ind_004", "type": "抑制"}, {"source": "prevention_024", "target": "ind_006", "type": "抑制"}, {"source": "prevention_025", "target": "ind_004", "type": "抑制"}, {"source": "fault_003", "target": "fault_004", "type": "诱发"}, {"source": "fault_005", "target": "fault_007", "type": "诱发"}, {"source": "fault_001", "target": "fault_006", "type": "诱发"}, {"source": "fault_006", "target": "fault_009", "type": "诱发"}]};
+(function(){
+"use strict";
+var DATA = window.__DATA__;
+var nodes = DATA.nodes.map(function(n){return {id:n.id,name:n.name,type:n.type};});
+var byId = {}; nodes.forEach(function(n){byId[n.id]=n;});
+var links = DATA.links.filter(function(l){return byId[l.source]&&byId[l.target];});
+var OUT={}, IN={};
+nodes.forEach(function(n){OUT[n.id]=[];IN[n.id]=[];});
+links.forEach(function(l){OUT[l.source].push(l);IN[l.target].push(l);});
+
+var TYPE={
+  Fault:{c:"#E33F27",r:10,label:"故障"},
+  Inducement:{c:"#3F6FA8",r:8,label:"共性诱因"},
+  Cause:{c:"#4E8A5A",r:5,label:"故障原因"},
+  Component:{c:"#8A7B66",r:6.4,label:"部件"},
+  Symptom:{c:"#A2779B",r:4,label:"现象"},
+  Treatment:{c:"#C9628C",r:4,label:"检修措施"},
+  Prevention:{c:"#7E93C8",r:4,label:"预防措施"},
+  System:{c:"#C08F3E",r:6,label:"系统"},
+  UnitType:{c:"#7B6BB0",r:6,label:"机组类型"}
+};
+var ORDER=["Fault","Inducement","Cause","Component","Symptom","Treatment","Prevention","System","UnitType"];
+
+function out(id,t){return OUT[id].filter(function(l){return !t||l.type===t;}).map(function(l){return byId[l.target];});}
+function inn(id,t){return IN[id].filter(function(l){return !t||l.type===t;}).map(function(l){return byId[l.source];});}
+function relOut(id,t){return OUT[id].filter(function(l){return !t||l.type===t;});}
+function relIn(id,t){return IN[id].filter(function(l){return !t||l.type===t;});}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ---------- 侧栏图例 ---------- */
+var cnt={}; nodes.forEach(function(n){cnt[n.type]=(cnt[n.type]||0)+1;});
+document.getElementById("legend").innerHTML = ORDER.map(function(t){
+  return '<li><i style="background:'+TYPE[t].c+'"></i>'+TYPE[t].label+'<b>'+cnt[t]+'</b></li>';
+}).join("");
+
+/* ---------- 概览：关系分布 ---------- */
+var rc={}; links.forEach(function(l){rc[l.type]=(rc[l.type]||0)+1;});
+var rk=Object.keys(rc).sort(function(a,b){return rc[b]-rc[a];});
+var maxR=rc[rk[0]];
+document.getElementById("bars").innerHTML = rk.map(function(t){
+  var w=Math.max(4,Math.round(rc[t]/maxR*100));
+  return '<div class="bar'+(t==="导致"?" hi":"")+'"><span class="bn">'+t+'</span><span class="bt"><span class="bf" style="width:'+w+'%"></span></span><span class="bv">'+rc[t]+'</span></div>';
+}).join("");
+
+/* ---------- 概览：系统构成 ---------- */
+var faults = nodes.filter(function(n){return n.type==="Fault";});
+var sysRows=[];
+nodes.filter(function(n){return n.type==="System";}).forEach(function(s){
+  var fs = faults.filter(function(f){return out(f.id,"属于").some(function(x){return x.id===s.id;});});
+  var causes=0, tips=0;
+  fs.forEach(function(f){ causes+=inn(f.id,"导致").length; tips+=out(f.id,"采用").length; });
+  sysRows.push({name:s.name,n:fs.length,c:causes,t:tips});
+});
+sysRows.sort(function(a,b){return b.n-a.n;});
+var tot={n:0,c:0,t:0};
+sysRows.forEach(function(r){tot.n+=r.n;tot.c+=r.c;tot.t+=r.t;});
+document.querySelector("#systbl tbody").innerHTML = sysRows.map(function(r){
+  return '<tr><td class="k">'+r.name+'</td><td class="r">'+r.n+'</td><td class="r">'+r.c+'</td><td class="r">'+r.t+'</td></tr>';
+}).join("") + '<tr><td class="k" style="color:#71767C">合计</td><td class="r">'+tot.n+'</td><td class="r">'+tot.c+'</td><td class="r">'+tot.t+'</td></tr>';
+
+/* ---------- 故障模型 ---------- */
+function model(fid){
+  var f=byId[fid];
+  var sys=out(fid,"属于")[0], unit=out(fid,"适用机组")[0];
+  var comps=out(fid,"发生在");
+  var syms=out(fid,"表现为");
+  var tips=out(fid,"采用");
+  var prevs=out(fid,"预防措施为");
+  var causes=relIn(fid,"导致").map(function(l){
+    var c=byId[l.source];
+    return {node:c, inds:inn(c.id,"导致").filter(function(x){return x.type==="Inducement";})};
+  });
+  return {id:fid,name:f.name,sys:sys,unit:unit,comps:comps,syms:syms,tips:tips,prevs:prevs,causes:causes};
+}
+function indOf(cid){ return inn(cid,"导致").filter(function(x){return x.type==="Inducement";}); }
+
+/* ---------- 顶部时钟 ---------- */
+var WK=["日","一","二","三","四","五","六"];
+function tick(){
+  var d=new Date();
+  var p=function(x){return (x<10?"0":"")+x;};
+  document.getElementById("clock").textContent = d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 星期"+WK[d.getDay()]+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+tick(); setInterval(tick,30000);
+
+/* ---------- 导航 ---------- */
+var SECT=[{k:"ov",t:"概览",el:"p-ov"},{k:"dx",t:"检索诊断",el:"p-dx"},{k:"at",t:"故障图鉴",el:"p-at"},{k:"gp",t:"关系图谱",el:"p-gp"}];
+var bodyEl=document.getElementById("body");
+function setActive(k){
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"),function(b){
+    b.classList.toggle("on", b.getAttribute("data-go")===k);
+  });
+  var s=SECT.filter(function(x){return x.k===k;})[0];
+  if(s) document.getElementById("crumb").textContent=s.t;
+}
+function go(k){
+  var s=SECT.filter(function(x){return x.k===k;})[0];
+  if(!s) return;
+  var el=document.getElementById(s.el);
+  if(window.innerWidth>820){ bodyEl.scrollTo({top:el.offsetTop-4,behavior:"smooth"}); }
+  else { el.scrollIntoView({behavior:"smooth",block:"start"}); }
+  setActive(k);
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-go]");
+  if(b) go(b.getAttribute("data-go"));
+});
+var spyT=null;
+bodyEl.addEventListener("scroll",function(){
+  if(spyT) return;
+  spyT=setTimeout(function(){
+    spyT=null;
+    var y=bodyEl.scrollTop+120, cur="ov";
+    SECT.forEach(function(s){
+      var el=document.getElementById(s.el);
+      if(el.offsetTop<=y) cur=s.k;
+    });
+    setActive(cur);
+  },120);
+});
+
+/* ---------- 检索 ---------- */
+function search(kw){
+  var q=kw.replace(/\s+/g,"");
+  if(!q) return null;
+  var hits=nodes.filter(function(n){return n.name.replace(/\s+/g,"").indexOf(q)>=0;});
+  if(!hits.length){
+    var chars=q.split("");
+    hits=nodes.map(function(n){
+      var m=0; chars.forEach(function(ch){ if(n.name.indexOf(ch)>=0) m++; });
+      return {n:n,m:m};
+    }).filter(function(x){return x.m>=Math.max(2,Math.ceil(chars.length*0.6));})
+      .sort(function(a,b){return b.m-a.m;}).slice(0,6).map(function(x){return x.n;});
+  }
+  var score={};
+  hits.forEach(function(h){
+    var dist={}; dist[h.id]=0;
+    var queue=[h];
+    while(queue.length){
+      var cur=queue.shift(), d=dist[cur.id];
+      if(d>=3) continue;
+      var nb=OUT[cur.id].map(function(l){return byId[l.target];}).concat(IN[cur.id].map(function(l){return byId[l.source];}));
+      nb.forEach(function(x){
+        if(dist[x.id]===undefined){ dist[x.id]=d+1; queue.push(x); }
+      });
+    }
+    Object.keys(dist).forEach(function(id){
+      if(byId[id].type==="Fault") score[id]=(score[id]||0)+1/(1+dist[id]);
+    });
+  });
+  var rank=Object.keys(score).sort(function(a,b){return score[b]-score[a];}).slice(0,3);
+  if(!rank.length){ rank=faults.map(function(f){return f.id;}).slice(0,3); }
+  return {hits:hits, rank:rank};
+}
+
+var dxout=document.getElementById("dxout"), selFault=null, lastRes=null;
+
+function emptyState(){
+  dxout.innerHTML='<div class="card empty"><div class="et">输入一处现象开始</div>'+
+    '<div class="ed">检索会先定位图谱里的现象或部件节点，再沿「表现为 / 导致」边回溯到故障。<br>也可以直接输入故障名，例如「水导轴承温度过高」。</div></div>';
+}
+
+function renderResult(res){
+  lastRes=res;
+  if(!selFault||res.rank.indexOf(selFault)<0) selFault=res.rank[0];
+  var m=model(selFault);
+  var indSet={};
+  m.causes.forEach(function(c){ c.inds.forEach(function(i){ indSet[i.id]=i; }); });
+  var indCount=Object.keys(indSet).length;
+
+  var cands = res.rank.length>1 ? '<div class="cands">'+res.rank.map(function(id){
+      var f=byId[id];
+      return '<button data-pick="'+id+'"'+(id===selFault?' class="on"':'')+'>'+f.name+'</button>';
+    }).join("")+'</div>' : '';
+
+  var chain=[
+    {l:"共性诱因",v:indCount,d:"条上游诱因"},
+    {l:"故障原因",v:m.causes.length,d:"条直接原因"},
+    {l:"故障",v:1,d:m.name},
+    {l:"异常现象",v:m.syms.length,d:"条可观测征兆"},
+    {l:"检修措施",v:m.tips.length,d:"项处置动作"}
+  ].map(function(s){
+    return '<div class="step"><div class="sl">'+s.l+'</div><div class="sv">'+s.v+'</div><div class="sd">'+esc(s.d)+'</div></div>';
+  }).join("");
+
+  var causeList = m.causes.map(function(c,i){
+    var chips=c.inds.map(function(x){return '<span>'+esc(x.name)+'</span>';}).join("");
+    return '<li><span class="no">'+(i+1<10?"0":"")+(i+1)+'</span><div>'+
+      (chips?'<div class="inds">'+chips+'</div>':'')+esc(c.node.name)+'</div></li>';
+  }).join("");
+
+  var tipList=m.tips.map(function(t){return '<li><i></i><span>'+esc(t.name)+'</span></li>';}).join("");
+  var prevList=m.prevs.map(function(p){return '<li><i></i><span>'+esc(p.name)+'</span></li>';}).join("");
+  var comps=m.comps.map(function(c){return '<span>'+esc(c.name)+'</span>';}).join("");
+
+  dxout.innerHTML =
+    '<div class="card res">'+
+      '<div class="reshead"><div class="eyebrow">诊断结果</div>'+
+        '<div class="meta">命中 <b>'+res.hits.length+'</b> 个节点 · 可能故障 <b>'+res.rank.length+'</b></div></div>'+
+      (res.hits.length?'<div class="cands" style="padding-bottom:2px">'+res.hits.slice(0,6).map(function(h){
+          return '<span class="tag">'+TYPE[h.type].label+' · '+esc(h.name)+'</span>';
+        }).join(" ")+'</div>':'')+
+      cands+
+      '<div class="fhead">'+
+        '<div class="fid">'+m.id.toUpperCase().replace("FAULT_","FAULT-")+'</div>'+
+        '<div class="fname">'+esc(m.name)+'</div>'+
+        '<div class="fmeta">'+
+          (m.sys?'<span>'+esc(m.sys.name)+'</span>':'')+
+          (m.unit?'<span>'+esc(m.unit.name)+'</span>':'')+
+          '<span>'+m.causes.length+' 条原因</span><span>'+m.tips.length+' 项处置</span><span>'+m.prevs.length+' 条预防</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="chain">'+chain+'</div>'+
+      '<div class="cols">'+
+        '<div><div class="sect">故障原因 <b>'+m.causes.length+'</b><span style="margin-left:auto">上游为共性诱因</span></div>'+
+          '<ol class="clist">'+causeList+'</ol>'+
+          (comps?'<div class="sect" style="margin-top:18px">相关部件</div><div class="pills">'+comps+'</div>':'')+
+        '</div>'+
+        '<div><div class="sect">检修措施 <b>'+m.tips.length+'</b></div><ul class="ulist">'+tipList+'</ul>'+
+          '<div class="sect" style="margin-top:18px">预防措施 <b>'+m.prevs.length+'</b></div><ul class="ulist">'+prevList+'</ul></div>'+
+      '</div>'+
+    '</div>';
+}
+
+document.getElementById("sf").addEventListener("submit",function(e){
+  e.preventDefault();
+  var kw=document.getElementById("q").value.trim();
+  var res=kw?search(kw):null;
+  if(!res||!res.hits.length){
+    dxout.innerHTML='<div class="card empty"><div class="et">没有找到对应节点</div>'+
+      '<div class="ed">试试更短的说法，比如「轴承温度」「漏水」「振动」「空蚀」。</div></div>';
+    return;
+  }
+  selFault=null;
+  renderResult(res);
+});
+document.getElementById("chips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-q]"); if(!b) return;
+  document.getElementById("q").value=b.getAttribute("data-q");
+  document.getElementById("sf").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));
+});
+dxout.addEventListener("click",function(e){
+  var b=e.target.closest("[data-pick]"); if(!b) return;
+  selFault=b.getAttribute("data-pick");
+  if(lastRes) renderResult(lastRes);
+});
+
+/* ---------- 图鉴 ---------- */
+var sysList=[], agrid=document.getElementById("agrid"), filters=document.getElementById("filters"), curSys="全部";
+faults.forEach(function(f){
+  var s=out(f.id,"属于")[0];
+  if(s&&sysList.indexOf(s.name)<0) sysList.push(s.name);
+});
+function renderAtlas(){
+  filters.innerHTML = ['全部'].concat(sysList).map(function(s){
+    return '<button data-sys="'+esc(s)+'"'+(s===curSys?' class="on"':'')+'>'+esc(s)+'</button>';
+  }).join("");
+  var list=faults.filter(function(f){
+    if(curSys==="全部") return true;
+    var s=out(f.id,"属于")[0];
+    return s&&s.name===curSys;
+  });
+  agrid.innerHTML = list.map(function(f){
+    var m=model(f.id);
+    var idx=f.id.split("_")[1];
+    return '<button class="fcard" data-open="'+f.id+'">'+
+      '<div class="fcid"><span class="num">'+idx+'</span>'+
+        (m.sys?'<span class="sys">'+esc(m.sys.name)+'</span>':'')+'</div>'+
+      '<h4>'+esc(f.name)+'</h4>'+
+      '<div class="fstats">'+
+        '<div>原因<b>'+m.causes.length+'</b></div>'+
+        '<div>处置<b>'+m.tips.length+'</b></div>'+
+        '<div>现象<b>'+m.syms.length+'</b></div>'+
+        '<div>预防<b>'+m.prevs.length+'</b></div>'+
+      '</div>'+
+      '<span class="go">打开诊断条目 →</span>'+
+    '</button>';
+  }).join("");
+}
+filters.addEventListener("click",function(e){
+  var b=e.target.closest("[data-sys]"); if(!b) return;
+  curSys=b.getAttribute("data-sys"); renderAtlas();
+});
+agrid.addEventListener("click",function(e){
+  var b=e.target.closest("[data-open]"); if(!b) return;
+  var id=b.getAttribute("data-open");
+  go("dx");
+  selFault=id;
+  lastRes={hits:[byId[id]],rank:[id]};
+  renderResult(lastRes);
+  document.getElementById("q").value=byId[id].name;
+  setTimeout(function(){ document.getElementById("dxout").scrollIntoView({behavior:"smooth",block:"center"}); },260);
+});
+renderAtlas();
+emptyState();
+/* ---------- 力学布局 ---------- */
+var W=1080,H=680;
+var NS = nodes.map(function(n){
+  var t=TYPE[n.type]||{c:"#999",r:4};
+  return {id:n.id,name:n.name,type:n.type,c:t.c,r:t.r,x:0,y:0};
+});
+var nb={}; NS.forEach(function(n){nb[n.id]=n;});
+var LS = links.map(function(l){return {s:nb[l.source],t:nb[l.target],type:l.type};});
+(function(){
+  var seed=20261211;
+  function rnd(){ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }
+  NS.forEach(function(n){
+    var a=rnd()*Math.PI*2, rad=60+rnd()*260;
+    n.x=W/2+Math.cos(a)*rad; n.y=H/2+Math.sin(a)*rad*0.78;
+    n.vx=0; n.vy=0;
+  });
+  var REP=13000, K=120, G=0.0045;
+  for(var it=0; it<320; it++){
+    var i,j,a,b,dx,dy,d2,d,f;
+    for(i=0;i<NS.length;i++){ a=NS[i];
+      for(j=i+1;j<NS.length;j++){ b=NS[j];
+        dx=b.x-a.x; dy=b.y-a.y; d2=dx*dx+dy*dy;
+        if(d2<1){ dx=(i%3-1)*0.7; dy=(j%3-1)*0.7; d2=1; }
+        if(d2>90000) continue;
+        d=Math.sqrt(d2); f=REP/d2;
+        var ux=dx/d, uy=dy/d;
+        a.vx-=ux*f*0.5; a.vy-=uy*f*0.5; b.vx+=ux*f*0.5; b.vy+=uy*f*0.5;
+      }
+    }
+    for(i=0;i<LS.length;i++){ a=LS[i].s; b=LS[i].t;
+      dx=b.x-a.x; dy=b.y-a.y; d=Math.sqrt(dx*dx+dy*dy)||1;
+      f=(d-K)*0.045;
+      a.vx+=(dx/d)*f; a.vy+=(dy/d)*f; b.vx-=(dx/d)*f; b.vy-=(dy/d)*f;
+    }
+    for(i=0;i<NS.length;i++){ a=NS[i];
+      a.vx+=(W/2-a.x)*G; a.vy+=(H/2-a.y)*G;
+      a.x+=a.vx*0.55; a.y+=a.vy*0.55;
+      a.vx*=0.62; a.vy*=0.62;
+      a.x=Math.max(48,Math.min(W-48,a.x)); a.y=Math.max(46,Math.min(H-40,a.y));
+    }
+  }
+})();
+
+/* ---------- 概览缩略投影 ---------- */
+(function(){
+  var s='';
+  var kx=390/(W-20), ky=268/(H-20);
+  var f=Math.min(kx,ky);
+  var ox=(400-(W)*f)/2, oy=(282-(H)*f)/2;
+  LS.forEach(function(l){
+    s+='<line x1="'+(l.s.x*f+ox).toFixed(1)+'" y1="'+(l.s.y*f+oy).toFixed(1)+'" x2="'+(l.t.x*f+ox).toFixed(1)+'" y2="'+(l.t.y*f+oy).toFixed(1)+'" stroke="#DDE0E3" stroke-width="0.6"/>';
+  });
+  NS.forEach(function(n){
+    s+='<circle cx="'+(n.x*f+ox).toFixed(1)+'" cy="'+(n.y*f+oy).toFixed(1)+'" r="'+(n.type==="Fault"?3.2:1.5)+'" fill="'+n.c+'" opacity="'+(n.type==="Fault"?0.95:0.55)+'"/>';
+  });
+  var svg=document.getElementById("mini");
+  svg.setAttribute("viewBox","0 0 400 282");
+  svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+  svg.innerHTML=s;
+})();
+
+/* ---------- 关系图谱 ---------- */
+var svg=document.getElementById("gsvg"), canvas=document.getElementById("gcanvas");
+var NS_PER=document.createElementNS("http://www.w3.org/2000/svg","g");
+var gEdge=document.createElementNS("http://www.w3.org/2000/svg","g");
+var gNode=document.createElementNS("http://www.w3.org/2000/svg","g");
+var gLabel=document.createElementNS("http://www.w3.org/2000/svg","g");
+NS_PER.appendChild(gEdge); NS_PER.appendChild(gNode); NS_PER.appendChild(gLabel);
+svg.appendChild(NS_PER);
+
+var edgeEls=[], nodeEls={}, labelEls={};
+LS.forEach(function(l){
+  var e=document.createElementNS("http://www.w3.org/2000/svg","line");
+  e.setAttribute("x1",l.s.x); e.setAttribute("y1",l.s.y);
+  e.setAttribute("x2",l.t.x); e.setAttribute("y2",l.t.y);
+  e.setAttribute("stroke","#E0E3E6"); e.setAttribute("stroke-width","0.85");
+  gEdge.appendChild(e); edgeEls.push({el:e,l:l});
+});
+var SMALL = svg.clientWidth > 0 && svg.clientWidth < 560;
+NS.forEach(function(n){
+  var c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  c.setAttribute("cx",n.x); c.setAttribute("cy",n.y); c.setAttribute("r",n.r);
+  c.setAttribute("fill",n.c); c.setAttribute("stroke","#fff"); c.setAttribute("stroke-width","1.1");
+  c.style.cursor="pointer";
+  c.setAttribute("data-id",n.id);
+  gNode.appendChild(c);
+  nodeEls[n.id]=c;
+
+  var fs = n.type==="Fault"?11:10;
+  var w = n.name.length*fs+10, h = fs+6;
+  var g=document.createElementNS("http://www.w3.org/2000/svg","g");
+  var rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+  rect.setAttribute("x",(-w/2).toFixed(1)); rect.setAttribute("y","0");
+  rect.setAttribute("width",w.toFixed(1)); rect.setAttribute("height",h.toFixed(1));
+  rect.setAttribute("rx","3"); rect.setAttribute("fill","#FCFDFD"); rect.setAttribute("opacity","0.92");
+  var tx=document.createElementNS("http://www.w3.org/2000/svg","text");
+  tx.setAttribute("x","0"); tx.setAttribute("y",(fs+1).toFixed(1));
+  tx.setAttribute("text-anchor","middle");
+  tx.setAttribute("font-size",fs); tx.setAttribute("fill", n.type==="Fault"?"#B0301C":"#4C5155");
+  tx.setAttribute("font-weight", n.type==="Fault"?"600":"400");
+  tx.textContent=n.name;
+  g.appendChild(rect); g.appendChild(tx);
+  g.style.pointerEvents="none";
+  var always = (n.type==="Fault") || (!SMALL && (n.type==="Inducement"||n.type==="Component"));
+  g.style.display = always ? "" : "none";
+  gLabel.appendChild(g);
+  var baseY = (n.type==="Inducement") ? -(n.r+7+h) : (n.r+5);
+  g.setAttribute("transform","translate("+n.x.toFixed(1)+","+(n.y+baseY).toFixed(1)+")");
+  labelEls[n.id]={g:g,always:always,w:w,h:h,base:baseY,off:0,node:n};
+});
+
+/* 常显标签的垂直避让 */
+(function(){
+  var list=NS.filter(function(n){return n.type==="Fault"||n.type==="Inducement"||n.type==="Component";});
+  for(var it=0; it<120; it++){
+    var moved=false;
+    for(var i=0;i<list.length;i++){
+      for(var j=i+1;j<list.length;j++){
+        var a=list[i], b=list[j], oa=labelEls[a.id], ob=labelEls[b.id];
+        var ax=a.x, ay=a.y+oa.base+oa.off, bx=b.x, by=b.y+ob.base+ob.off;
+        var ox=(oa.w+ob.w)/2 - Math.abs(ax-bx);
+        var oy=(oa.h+ob.h)/2 - Math.abs(ay-by);
+        if(ox>0 && oy>0){
+          var dir = (ay<=by) ? -1 : 1;
+          var push = Math.min(3.4, oy/2+0.5);
+          oa.off += dir*push*0.5; ob.off -= dir*push*0.5;
+          moved=true;
+        }
+      }
+    }
+    if(!moved) break;
+  }
+  list.forEach(function(n){
+    var o=labelEls[n.id];
+    o.off=Math.max(-52,Math.min(74,o.off));
+    o.g.setAttribute("transform","translate("+n.x.toFixed(1)+","+(n.y+o.base+o.off).toFixed(1)+")");
+  });
+})();
+
+
+var view={k:1,tx:0,ty:0};
+function applyView(){
+  NS_PER.setAttribute("transform","translate("+view.tx+","+view.ty+") scale("+view.k+")");
+  var showAll=view.k>=1.55;
+  Object.keys(labelEls).forEach(function(id){
+    var o=labelEls[id];
+    o.g.style.display=(o.always||showAll)? "":"none";
+  });
+}
+applyView();
+
+/* 类型筛选 */
+var hidden={};
+var gchips=document.getElementById("gchips");
+gchips.innerHTML=ORDER.map(function(t){
+  return '<button data-type="'+t+'" style=""><i style="background:'+TYPE[t].c+'"></i>'+TYPE[t].label+'</button>';
+}).join("");
+gchips.addEventListener("click",function(e){
+  var b=e.target.closest("[data-type]"); if(!b) return;
+  var t=b.getAttribute("data-type");
+  hidden[t]=!hidden[t];
+  b.classList.toggle("off",!!hidden[t]);
+  nodeEls && Object.keys(nodeEls).forEach(function(id){
+    var n=nb[id];
+    if(n.type===t) nodeEls[id].style.opacity = hidden[t]?"0.08":"1";
+  });
+  edgeEls.forEach(function(o){
+    if(hidden[o.l.s.type]||hidden[o.l.t.type]) o.el.setAttribute("opacity","0.05");
+    else o.el.removeAttribute("opacity");
+  });
+});
+
+/* 缩放平移 */
+function zoomAt(f,cx,cy){
+  var k=Math.max(0.55,Math.min(4,view.k*f));
+  var r=svg.getBoundingClientRect();
+  var px=(cx-r.left)/r.width*1080, py=(cy-r.top)/r.height*680;
+  view.tx = px-(px-view.tx)*(k/view.k);
+  view.ty = py-(py-view.ty)*(k/view.k);
+  view.k=k; applyView();
+}
+canvas.addEventListener("wheel",function(e){
+  e.preventDefault();
+  zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY);
+},{passive:false});
+
+var drag=null;
+canvas.addEventListener("pointerdown",function(e){
+  if(e.target.closest("[data-id]")) return;
+  drag={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty};
+  canvas.classList.add("drag");
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",function(e){
+  if(!drag) return;
+  var r=svg.getBoundingClientRect();
+  view.tx=drag.tx+(e.clientX-drag.x)/r.width*1080;
+  view.ty=drag.ty+(e.clientY-drag.y)/r.height*680;
+  applyView();
+});
+function endDrag(){ drag=null; canvas.classList.remove("drag"); }
+canvas.addEventListener("pointerup",endDrag);
+canvas.addEventListener("pointercancel",endDrag);
+document.getElementById("zreset").addEventListener("click",function(){
+  view={k:1,tx:0,ty:0}; applyView();
+});
+document.getElementById("zin").addEventListener("click",function(){
+  var r=svg.getBoundingClientRect(); zoomAt(1.25,r.left+r.width/2,r.top+r.height/2);
+});
+document.getElementById("zout").addEventListener("click",function(){
+  var r=svg.getBoundingClientRect(); zoomAt(1/1.25,r.left+r.width/2,r.top+r.height/2);
+});
+
+/* 选中与详情 */
+var npanel=document.getElementById("npanel"), curSel=null;
+function clearHi(){
+  Object.keys(nodeEls).forEach(function(id){
+    nodeEls[id].setAttribute("stroke","#fff");
+    nodeEls[id].setAttribute("stroke-width","1.1");
+    nodeEls[id].style.opacity=hidden[nb[id].type]?"0.08":"1";
+  });
+  edgeEls.forEach(function(o){
+    o.el.setAttribute("stroke","#E0E3E6");
+    o.el.setAttribute("stroke-width","0.85");
+    if(hidden[o.l.s.type]||hidden[o.l.t.type]) o.el.setAttribute("opacity","0.05");
+    else o.el.removeAttribute("opacity");
+  });
+}
+function hi(id){
+  clearHi();
+  var keep={}; keep[id]=1;
+  edgeEls.forEach(function(o){
+    if(o.l.s.id===id||o.l.t.id===id){
+      keep[o.l.s.id]=1; keep[o.l.t.id]=1;
+      o.el.setAttribute("stroke","#B7BEC4"); o.el.setAttribute("stroke-width","1.25");
+      o.el.removeAttribute("opacity");
+    } else {
+      o.el.setAttribute("opacity","0.35");
+    }
+  });
+  Object.keys(nodeEls).forEach(function(k){
+    nodeEls[k].style.opacity = keep[k]?"1":"0.22";
+  });
+  nodeEls[id].setAttribute("stroke","#17191B");
+  nodeEls[id].setAttribute("stroke-width","1.8");
+}
+
+function panel(id){
+  curSel=id;
+  if(!id){
+    npanel.innerHTML='<div class="ntype">节点详情</div>'+
+      '<div class="nname" style="font-weight:400;font-size:13px;color:#71767C">点击图中任意节点，查看它的类型、出入关系与上下游。</div>'+
+      '<div class="relgrp"><div class="rg">图谱规模</div>'+
+        '<div class="nempty">179 个实体 · 394 条关系<br>滚轮缩放至 1.55 倍以上显示全部标签</div></div>';
+    return;
+  }
+  var n=nb[id], t=TYPE[n.type];
+  var outs=relOut(id), ins=relIn(id);
+  var outH="", inH="";
+  if(outs.length){
+    var m1={}; outs.forEach(function(l){(m1[l.type]=m1[l.type]||[]).push(l);});
+    outH=Object.keys(m1).map(function(ty){
+      return '<div class="relgrp"><div class="rg">'+ty+' <b>'+m1[ty].length+'</b></div>'+
+        m1[ty].slice(0,8).map(function(l){
+          var o=byId[l.target];
+          return '<button class="rel" data-node="'+o.id+'"><span>'+esc(o.name)+'</span></button>';
+        }).join("")+'</div>';
+    }).join("");
+  }
+  if(ins.length){
+    var m2={}; ins.forEach(function(l){(m2[l.type]=m2[l.type]||[]).push(l);});
+    inH=Object.keys(m2).map(function(ty){
+      return '<div class="relgrp"><div class="rg">'+ty+' <b>'+m2[ty].length+'</b></div>'+
+        m2[ty].slice(0,8).map(function(l){
+          var o=byId[l.source];
+          return '<button class="rel" data-node="'+o.id+'"><span>'+esc(o.name)+'</span></button>';
+        }).join("")+'</div>';
+    }).join("");
+  }
+  npanel.innerHTML='<div class="ntype"><i style="background:'+t.c+'"></i>'+t.label+' · '+n.type+'</div>'+
+    '<div class="nname">'+esc(n.name)+'</div>'+
+    '<div class="nid">'+n.id.toUpperCase().replace("_","-")+'</div>'+
+    (outH||inH? outH+inH : '<div class="relgrp"><div class="nempty">该节点在快照中没有关系边。</div></div>');
+}
+
+svg.addEventListener("click",function(e){
+  var c=e.target.closest("[data-id]");
+  if(!c) return;
+  var id=c.getAttribute("data-id");
+  hi(id); panel(id);
+});
+npanel.addEventListener("click",function(e){
+  var b=e.target.closest("[data-node]"); if(!b) return;
+  var id=b.getAttribute("data-node");
+  hi(id); panel(id);
+});
+panel(null);
+window.__graphReady = true;
+})();
+</script>
+</body>
+</html>
